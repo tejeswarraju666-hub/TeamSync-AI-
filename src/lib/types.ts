@@ -31,3 +31,13 @@ export type ChatMessage = {
   message: string;
   timestamp: Timestamp | Date | string; // Firestore timestamp or string for display
 };
+
+export type Task = {
+  id: string;
+  name: string;
+  description: string;
+  assigneeId: string;
+  dueDate: string;
+  priority: 'Low' | 'Medium' | 'High';
+  status: 'Todo' | 'In Progress' | 'Done';
+}
