@@ -44,6 +44,8 @@ export type ChatMessage = {
   id: string; // Firestore document ID
   author: TeamMember; // Enriched author data
   authorName: string; // Stored in Firestore
+  authorAvatarUrl: string; // Stored in Firestore
+  authorInitials: string; // Stored in Firestore
   message: string;
   timestamp: Timestamp | Date | string; // Firestore timestamp or string for display
 };

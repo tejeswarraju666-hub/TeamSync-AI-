@@ -32,6 +32,8 @@ export function ChatLayout({ messages, team, currentUser, isLoading }: ChatLayou
 
     addDocumentNonBlocking(messagesColRef, {
       authorName: currentUser.name,
+      authorAvatarUrl: currentUser.avatarUrl,
+      authorInitials: currentUser.initials,
       message: newMessage,
       timestamp: serverTimestamp(),
     });
