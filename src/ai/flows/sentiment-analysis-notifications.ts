@@ -36,21 +36,17 @@ const sentimentAnalysisPrompt = ai.definePrompt({
   name: 'sentimentAnalysisPrompt',
   input: {schema: SentimentAnalysisInputSchema},
   output: {schema: SentimentAnalysisOutputSchema},
-  prompt: `Analyze the sentiment of the following text:
+  prompt: `You are an expert in team dynamics and communication, specializing in sentiment analysis within a professional context. Your task is to analyze the sentiment of the provided text.
 
-{{text}}
+Analyze the following text:
+"{{text}}"
 
-Determine whether the sentiment is positive, negative, or neutral.
-Also give a score between -1 and 1, where -1 is very negative and 1 is very positive.
+Based on your analysis, perform the following:
+1.  **Determine the Sentiment:** Classify the sentiment as 'positive', 'negative', or 'neutral'.
+2.  **Assign a Score:** Provide a sentiment score from -1.0 (very negative) to 1.0 (very positive).
+3.  **Provide Reasoning:** Write a brief, professional analysis explaining your conclusion. This reasoning should be insightful and helpful for a team lead or manager trying to understand team morale.
 
-Explain the reason for your sentiment detection.
-
-Your output should be structured like this:
-{
-  "sentiment": "positive | negative | neutral",
-  "score": -1 to 1,
-  "reason": "Explanation"
-}
+Your output must be in the specified JSON format.
 `,
 });
 
