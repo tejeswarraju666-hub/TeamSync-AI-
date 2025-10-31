@@ -127,5 +127,24 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       allow create, update, delete: if false; // For now, only allow reads
     }
+    
+    /**
+     * @description Controls access to user feedback.
+     * @path /feedback/{feedbackId}
+     * @allow (create) - Any authenticated user can submit feedback.
+     * @deny (get, list, update, delete) - No one can read, update, or delete feedback to ensure privacy.
+     * @principle Allows write-only access for feedback submissions.
+     */
+    match /feedback/{feedbackId} {
+        function isSignedIn() {
+            return request.auth != null;
+        }
+        function isOwner(userId) {
+            return isSignedIn() && request.auth.uid == userId;
+        }
+
+        allow create: if isSignedIn() && isOwner(request.resource.data.userId);
+        allow get, list, update, delete: if false;
+    }
   }
 }

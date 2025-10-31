@@ -4,11 +4,97 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useUser } from "@/firebase";
+import { useFirebase, useUser } from "@/firebase";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useRef } from "react";
-import { Camera } from "lucide-react";
+import { useRef, useState } from "react";
+import { Camera, Star, ThumbsUp } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { collection, serverTimestamp } from "firebase/firestore";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { useToast } from "@/hooks/use-toast";
+
+function FeedbackCard() {
+    const { firestore } = useFirebase();
+    const { user } = useUser();
+    const { toast } = useToast();
+    const [rating, setRating] = useState(0);
+    const [hover, setHover] = useState(0);
+    const [description, setDescription] = useState('');
+
+    const handleSubmitFeedback = () => {
+        if (!user || !firestore || rating === 0) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Please select a rating before submitting.',
+            });
+            return;
+        };
+
+        const feedbackRef = collection(firestore, 'feedback');
+        addDocumentNonBlocking(feedbackRef, {
+            userId: user.uid,
+            rating: rating,
+            description: description,
+            createdAt: serverTimestamp()
+        });
+
+        toast({
+            title: 'Feedback Submitted',
+            description: "Thank you for your feedback!",
+        });
+
+        setRating(0);
+        setHover(0);
+        setDescription('');
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Submit Feedback</CardTitle>
+                <CardDescription>We value your opinion. Let us know how we're doing.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="flex justify-center space-x-1">
+                    {[...Array(5)].map((_, index) => {
+                        const starValue = index + 1;
+                        return (
+                            <button
+                                key={starValue}
+                                type="button"
+                                onMouseEnter={() => setHover(starValue)}
+                                onMouseLeave={() => setHover(0)}
+                                onClick={() => setRating(starValue)}
+                                className="focus:outline-none"
+                            >
+                                <Star
+                                    className="h-8 w-8 cursor-pointer"
+                                    fill={starValue <= (hover || rating) ? 'hsl(var(--primary))' : 'none'}
+                                    stroke={starValue <= (hover || rating) ? 'hsl(var(--primary))' : 'currentColor'}
+                                />
+                            </button>
+                        );
+                    })}
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="feedback-description">Description (optional)</Label>
+                    <Textarea
+                        id="feedback-description"
+                        placeholder="Tell us more about your experience..."
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                    />
+                </div>
+                <Button onClick={handleSubmitFeedback}>
+                    <ThumbsUp className="mr-2 h-4 w-4" />
+                    Submit Feedback
+                </Button>
+            </CardContent>
+        </Card>
+    )
+}
 
 export default function SettingsPage() {
   const { user } = useUser();
@@ -95,32 +181,35 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Notifications</CardTitle>
-            <CardDescription>Manage how you receive notifications.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="email-notifications" className="flex flex-col space-y-1">
-                <span>Email Notifications</span>
-                <span className="font-normal leading-snug text-muted-foreground">
-                  Receive notifications via email for important updates.
-                </span>
-              </Label>
-              <Switch id="email-notifications" />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
-                <span>Push Notifications</span>
-                <span className="font-normal leading-snug text-muted-foreground">
-                  Get push notifications on your devices.
-                </span>
-              </Label>
-              <Switch id="push-notifications" defaultChecked />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="space-y-6">
+            <Card>
+            <CardHeader>
+                <CardTitle>Notifications</CardTitle>
+                <CardDescription>Manage how you receive notifications.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                <Label htmlFor="email-notifications" className="flex flex-col space-y-1">
+                    <span>Email Notifications</span>
+                    <span className="font-normal leading-snug text-muted-foreground">
+                    Receive notifications via email for important updates.
+                    </span>
+                </Label>
+                <Switch id="email-notifications" />
+                </div>
+                <div className="flex items-center justify-between">
+                <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
+                    <span>Push Notifications</span>
+                    <span className="font-normal leading-snug text-muted-foreground">
+                    Get push notifications on your devices.
+                    </span>
+                </Label>
+                <Switch id="push-notifications" defaultChecked />
+                </div>
+            </CardContent>
+            </Card>
+            <FeedbackCard />
+        </div>
       </div>
     </div>
   );
