@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { collection, serverTimestamp } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 function FeedbackCard() {
     const { firestore } = useFirebase();
@@ -96,43 +98,32 @@ function FeedbackCard() {
     )
 }
 
-export default function SettingsPage() {
-  const { user } = useUser();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+function ProfileSettings() {
+    const { user } = useUser();
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'U';
-    const names = name.split(' ');
-    if (names.length > 1 && names[0] && names[1]) {
-      return `${names[0][0]}${names[1][0]}`;
-    }
-    return names[0]?.[0] || 'U';
-  };
+    const getInitials = (name: string | null | undefined) => {
+        if (!name) return 'U';
+        const names = name.split(' ');
+        if (names.length > 1 && names[0] && names[1]) {
+            return `${names[0][0]}${names[1][0]}`;
+        }
+        return names[0]?.[0] || 'U';
+    };
 
-  const handleAvatarClick = () => {
-    fileInputRef.current?.click();
-  };
+    const handleAvatarClick = () => {
+        fileInputRef.current?.click();
+    };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      // Here you would typically handle the file upload to a service like Firebase Storage
-      // and then update the user's photoURL.
-      console.log("Selected file:", file.name);
-    }
-  };
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            console.log("Selected file:", file.name);
+        }
+    };
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold font-headline tracking-tight">Settings</h1>
-        <p className="text-muted-foreground">
-          Manage your account and application settings.
-        </p>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+    return (
+        <Card>
           <CardHeader>
             <CardTitle>Profile</CardTitle>
             <CardDescription>Update your personal information.</CardDescription>
@@ -180,9 +171,12 @@ export default function SettingsPage() {
 
           </CardContent>
         </Card>
+    );
+}
 
-        <div className="space-y-6">
-            <Card>
+function NotificationSettings() {
+    return (
+        <Card>
             <CardHeader>
                 <CardTitle>Notifications</CardTitle>
                 <CardDescription>Manage how you receive notifications.</CardDescription>
@@ -207,10 +201,36 @@ export default function SettingsPage() {
                 <Switch id="push-notifications" defaultChecked />
                 </div>
             </CardContent>
-            </Card>
-            <FeedbackCard />
-        </div>
+        </Card>
+    );
+}
+
+export default function SettingsPage() {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold font-headline tracking-tight">Settings</h1>
+        <p className="text-muted-foreground">
+          Manage your account and application settings.
+        </p>
       </div>
+
+      <Tabs defaultValue="profile" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="profile">Profile</TabsTrigger>
+          <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="feedback">Feedback</TabsTrigger>
+        </TabsList>
+        <TabsContent value="profile" className="space-y-4">
+          <ProfileSettings />
+        </TabsContent>
+        <TabsContent value="notifications" className="space-y-4">
+          <NotificationSettings />
+        </TabsContent>
+        <TabsContent value="feedback" className="space-y-4">
+          <FeedbackCard />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
