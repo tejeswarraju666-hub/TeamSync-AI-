@@ -3,31 +3,31 @@
     {
       "id": "avatar-1",
       "description": "User avatar for Alice",
-      "imageUrl": "https://images.unsplash.com/photo-1580489944761-15a19d654956?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3b21hbiUyMGZhY2V8ZW58MHx8fHwxNzYxOTA5OTE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://i.pravatar.cc/150?u=alice",
       "imageHint": "woman face"
     },
     {
       "id": "avatar-2",
       "description": "User avatar for Bob",
-      "imageUrl": "https://images.unsplash.com/photo-1595152452543-e5fc28ebc2b8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWFuJTIwZmFjZXxlbnwwfHx8fDE3NjE5MTY4NDd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://i.pravatar.cc/150?u=bob",
       "imageHint": "man face"
     },
     {
       "id": "avatar-3",
       "description": "User avatar for Charlie",
-      "imageUrl": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwZXJzb24lMjBmYWNlfGVufDB8fHx8MTc2MTg1MzQyNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://i.pravatar.cc/150?u=charlie",
       "imageHint": "person face"
     },
     {
       "id": "avatar-4",
       "description": "User avatar for Diana",
-      "imageUrl": "https://images.unsplash.com/photo-1614283233556-f35b0c801ef1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx3b21hbiUyMHBvcnRyYWl0fGVufDB8fHx8MTc2MTkwOTQyNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://i.pravatar.cc/150?u=diana",
       "imageHint": "woman portrait"
     },
     {
       "id": "avatar-5",
       "description": "User avatar for Eve",
-      "imageUrl": "https://images.unsplash.com/photo-1636377985931-898218afd306?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjE4ODE5NTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://i.pravatar.cc/150?u=eve",
       "imageHint": "man portrait"
     }
   ]
