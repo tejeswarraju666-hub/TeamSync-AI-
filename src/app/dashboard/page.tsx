@@ -11,17 +11,16 @@ import { Loader2 } from 'lucide-react';
 
 export default function DashboardPage() {
   const { firestore } = useFirebase();
-  const { user } = useUser();
 
   const contributionsQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
+    if (!firestore) return null;
     return query(collection(firestore, 'contributions'));
-  }, [firestore, user]);
+  }, [firestore]);
 
   const prsQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
+    if (!firestore) return null;
     return query(collection(firestore, 'pullRequests'), orderBy('createdAt', 'desc'), limit(5));
-  }, [firestore, user]);
+  }, [firestore]);
 
   const { data: contributions, isLoading: isLoadingContributions } = useCollection<Contribution>(contributionsQuery);
   const { data: pullRequests, isLoading: isLoadingPrs } = useCollection<PullRequest>(prsQuery);

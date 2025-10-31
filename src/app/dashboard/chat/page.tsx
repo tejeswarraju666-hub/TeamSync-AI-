@@ -18,9 +18,10 @@ export default function ChatPage() {
   const { user } = useUser();
   
   const messagesQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
+    if (!firestore) return null;
+    // In a real app, you might want to get the chatRoomId from the URL or state
     return query(collection(firestore, 'chatRooms', 'general', 'messages'), orderBy('timestamp', 'asc'));
-  }, [firestore, user]);
+  }, [firestore]);
 
   const { data: messages, isLoading: isLoadingMessages } = useCollection<Omit<ChatMessageType, 'id' | 'author'>>(messagesQuery);
   

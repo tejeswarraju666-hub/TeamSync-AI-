@@ -24,11 +24,12 @@ export default function AnalyticsPage() {
   const { data: contributions, isLoading: isLoadingContributions } = useCollection<Contribution>(contributionsQuery);
   const { data: tasks, isLoading: isLoadingTasks } = useCollection<Task>(tasksQuery);
   
-  const { data: users, isLoading: isLoadingUsers } = useCollection(useMemoFirebase(() => {
+  const usersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'users'));
-    }, [firestore])
-  );
+  }, [firestore]);
+
+  const { data: users, isLoading: isLoadingUsers } = useCollection(usersQuery);
   
   const workloadData = useMemo(() => {
     if (!tasks || !users) return [];
