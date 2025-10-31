@@ -35,6 +35,10 @@ export function RecentPrsCard({ pullRequests }: RecentPrsCardProps) {
     }
   };
 
+  const getInitials = (name: string) => {
+    return name.split(' ').map(n => n[0]).join('');
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -56,10 +60,10 @@ export function RecentPrsCard({ pullRequests }: RecentPrsCardProps) {
                 <TableCell>
                   <div className="flex items-center gap-2">
                     <Avatar className="h-8 w-8">
-                      <AvatarImage src={pr.author.avatarUrl} alt={pr.author.name} data-ai-hint="person face" />
-                      <AvatarFallback>{pr.author.initials}</AvatarFallback>
+                      <AvatarImage src={pr.authorAvatarUrl} alt={pr.authorName} data-ai-hint="person face" />
+                      <AvatarFallback>{getInitials(pr.authorName)}</AvatarFallback>
                     </Avatar>
-                    <span className="font-medium">{pr.author.name}</span>
+                    <span className="font-medium">{pr.authorName}</span>
                   </div>
                 </TableCell>
                 <TableCell className="max-w-[200px] truncate">{pr.title}</TableCell>

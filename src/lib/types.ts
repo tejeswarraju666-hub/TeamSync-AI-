@@ -7,21 +7,26 @@ export type TeamMember = {
 };
 
 export type PullRequest = {
-  id: number;
+  id: string; // Changed to string for Firestore ID
   title: string;
-  author: TeamMember;
+  author: TeamMember; // This might be denormalized or a reference
+  authorName: string; // Name of author
+  authorAvatarUrl: string; // Avatar of author
   status: 'Open' | 'Merged' | 'Closed';
-  createdAt: string;
+  createdAt: Timestamp | Date | string; // Support for Firestore Timestamps
 };
 
 export type Contribution = {
-  name: string;
+  id: string; // Firestore document ID
+  name: string; // User's name
   commits: number;
+  pullRequests: number;
+  linesOfCode: number;
 };
 
 export type Stat = {
   label: string;
-  value: string;
+  value: string | number;
 };
 
 export type ChatMessage = {
