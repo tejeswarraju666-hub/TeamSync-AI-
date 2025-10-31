@@ -59,7 +59,7 @@ service cloud.firestore {
         return isSignedIn() && resource.data.members[request.auth.uid] == 'owner';
       }
       allow create: if isSignedIn();
-      allow get, list: if true;
+      allow get, list: if isSignedIn();
       allow update, delete: if isOwner();
 
        /**
@@ -80,7 +80,7 @@ service cloud.firestore {
     /**
      * @description Controls access to task documents.
      * @path /tasks/{taskId}
-     * @allow (get, list) - Any user can read tasks.
+     * @allow (get, list) - Any authenticated user can read tasks.
      * @allow (create) - An authenticated user can create a task and assign it to themself.
      * @allow (update, delete) - The assigned user can update or delete the task.
      * @deny (create) - Any user attempts to create a task assigned to someone else.
@@ -94,7 +94,7 @@ service cloud.firestore {
       function isAssignee() {
         return isSignedIn() && request.auth.uid == resource.data.assigneeId;
       }
-      allow get, list: if true;
+      allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.assigneeId == request.auth.uid;
       allow update, delete: if isAssignee() && resource != null;
     }
@@ -103,7 +103,7 @@ service cloud.firestore {
      * @description Controls access to user contribution data.
      * @path /contributions/{contributionId}
      * @allow (create) - An authenticated user can create their own contribution data.
-     * @allow (get, list) - Only the owner can list/get their own contributions.
+     * @allow (get, list) - Authenticated users can read contribution data.
      * @allow (update, delete) - Only the owner can update or delete their own contribution data.
      * @deny (create, get, update, delete) - Any user attempts to access or modify another user's contribution data.
      * @principle Enforces strict user-ownership for contribution data.
@@ -116,7 +116,16 @@ service cloud.firestore {
         return isSignedIn() && request.auth.uid == resource.data.userId;
       }
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow get, list, update, delete: if isOwner() && resource != null;
+      allow get, list: if isSignedIn();
+      allow update, delete: if isOwner() && resource != null;
+    }
+
+    match /pullRequests/{pullRequestId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false; // For now, only allow reads
     }
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirebase, useMemoFirebase, useUser } from '@/firebase';
 import { ContributionChart } from '@/components/dashboard/contribution-chart';
 import { RecentPrsCard } from '@/components/dashboard/recent-prs-card';
 import { StatCard } from '@/components/dashboard/stat-card';
@@ -11,16 +11,17 @@ import { Loader2 } from 'lucide-react';
 
 export default function DashboardPage() {
   const { firestore } = useFirebase();
+  const { user } = useUser();
 
   const contributionsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'contributions'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const prsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'pullRequests'), orderBy('createdAt', 'desc'), limit(5));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: contributions, isLoading: isLoadingContributions } = useCollection<Contribution>(contributionsQuery);
   const { data: pullRequests, isLoading: isLoadingPrs } = useCollection<PullRequest>(prsQuery);
