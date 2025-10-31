@@ -1,13 +1,14 @@
 'use client'
 
 import Link from "next/link";
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Search,
   CircleUser,
   Bell,
   User,
   ThumbsUp,
+  LogOut,
 } from 'lucide-react';
 import {
   Breadcrumb,
@@ -27,10 +28,23 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 export function Header() {
     const pathname = usePathname();
+    const router = useRouter();
+    const auth = useAuth();
     const pathSegments = pathname.split('/').filter(Boolean);
+
+    const handleLogout = async () => {
+        try {
+            await signOut(auth);
+            router.push('/login');
+        } catch (error) {
+            console.error("Error signing out: ", error);
+        }
+    }
 
     return (
         <>
@@ -68,8 +82,9 @@ export function Header() {
                         </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                     <DropdownMenuItem asChild>
-                        <Link href="/login">Logout</Link>
+                     <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
+                        <LogOut className="mr-2 h-4 w-4"/>
+                        <span>Logout</span>
                     </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
