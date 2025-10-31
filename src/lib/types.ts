@@ -1,3 +1,5 @@
+import { Timestamp } from "firebase/firestore";
+
 export type TeamMember = {
   name: string;
   avatarUrl: string;
@@ -23,8 +25,9 @@ export type Stat = {
 };
 
 export type ChatMessage = {
-  id: number;
-  author: TeamMember;
+  id: string; // Firestore document ID
+  author: TeamMember; // Enriched author data
+  authorName: string; // Stored in Firestore
   message: string;
-  timestamp: string;
+  timestamp: Timestamp | Date | string; // Firestore timestamp or string for display
 };

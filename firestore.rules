@@ -61,27 +61,20 @@ service cloud.firestore {
       allow create: if isSignedIn();
       allow get, list: if true;
       allow update, delete: if isOwner();
-    }
 
-    /**
-     * @description Controls access to chat messages within a chat room.
-     * @path /chatRooms/{chatRoomId}/messages/{messageId}
-     * @allow (create) - Any member of the chat room can create a message.
-     * @allow (get, list) - Any user can view the messages in a chat room.
-     * @allow (update, delete) - No one can modify or delete messages once created.
-     * @deny (update, delete) - Any attempt to modify or delete a message.
-     * @principle Enforces chat room membership for message creation and read-only access for messages.
-     */
-    match /chatRooms/{chatRoomId}/messages/{messageId} {
-      function isSignedIn() {
-        return request.auth != null;
+       /**
+       * @description Controls access to chat messages within a chat room.
+       * @path /chatRooms/{chatRoomId}/messages/{messageId}
+       * @allow (create) - Any authenticated user can create a message.
+       * @allow (get, list) - Any authenticated user can view the messages in a chat room.
+       * @allow (update, delete) - No one can modify or delete messages once created.
+       * @deny (update, delete) - Any attempt to modify or delete a message.
+       * @principle Enforces that only authenticated users can create and read messages.
+       */
+      match /messages/{messageId} {
+        allow create, list, get: if isSignedIn();
+        allow update, delete: if false;
       }
-      function isChatRoomMember() {
-        return isSignedIn() && (request.auth.uid in get(/databases/$(database)/documents/chatRooms/$(chatRoomId)).data.members);
-      }
-      allow create: if isChatRoomMember();
-      allow get, list: if true;
-      allow update, delete: if false;
     }
 
     /**

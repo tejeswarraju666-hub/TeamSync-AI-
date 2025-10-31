@@ -1,6 +1,37 @@
+'use client';
+
 import { ChatLayout } from "@/components/dashboard/chat-layout";
-import { chatMessages, teamMembers } from "@/lib/data";
+import { useCollection, useFirebase, useMemoFirebase, useUser } from "@/firebase";
+import { collection, query, orderBy } from 'firebase/firestore';
+import { TeamMember, ChatMessage as ChatMessageType } from "@/lib/types";
+import { teamMembers as staticTeamMembers } from "@/lib/data";
 
 export default function ChatPage() {
-  return <ChatLayout messages={chatMessages} team={teamMembers} />;
+  const { firestore } = useFirebase();
+  const { user } = useUser();
+  
+  const messagesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'chatRooms', 'general', 'messages'), orderBy('timestamp', 'asc'));
+  }, [firestore]);
+
+  const { data: messages, isLoading } = useCollection<Omit<ChatMessageType, 'id' | 'author'>>(messagesQuery);
+
+  const currentUser: TeamMember | undefined = user ? {
+    name: user.displayName || user.email || 'Anonymous',
+    avatarUrl: user.photoURL || staticTeamMembers[0].avatarUrl, // fallback avatar
+    initials: user.displayName ? user.displayName.charAt(0).toUpperCase() : (user.email ? user.email.charAt(0).toUpperCase() : 'A')
+  } : undefined;
+
+  const enrichedMessages = messages?.map(msg => {
+    const author = staticTeamMembers.find(member => member.name === msg.authorName) || {
+      name: msg.authorName,
+      avatarUrl: staticTeamMembers[0].avatarUrl,
+      initials: msg.authorName.charAt(0)
+    };
+    return { ...msg, id: msg.id, author };
+  }) || [];
+
+
+  return <ChatLayout messages={enrichedMessages as ChatMessageType[]} team={staticTeamMembers} currentUser={currentUser} isLoading={isLoading} />;
 }

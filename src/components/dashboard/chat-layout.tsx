@@ -1,18 +1,50 @@
+'use client';
+import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
 import type { ChatMessage, TeamMember } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useFirebase } from '@/firebase';
+import { collection, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { format } from 'date-fns';
+
 
 interface ChatLayoutProps {
   messages: ChatMessage[];
   team: TeamMember[];
+  currentUser?: TeamMember;
+  isLoading: boolean;
 }
 
-export function ChatLayout({ messages, team }: ChatLayoutProps) {
-  const currentUser = team[0]; // Mock current user
+export function ChatLayout({ messages, team, currentUser, isLoading }: ChatLayoutProps) {
+  const { firestore } = useFirebase();
+  const [newMessage, setNewMessage] = useState('');
+
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMessage.trim() || !currentUser || !firestore) return;
+
+    const messagesColRef = collection(firestore, 'chatRooms', 'general', 'messages');
+
+    addDocumentNonBlocking(messagesColRef, {
+      authorName: currentUser.name,
+      message: newMessage,
+      timestamp: serverTimestamp(),
+    });
+
+    setNewMessage('');
+  };
+  
+  const formatTimestamp = (timestamp: any) => {
+    if (timestamp instanceof Timestamp) {
+      return format(timestamp.toDate(), 'p');
+    }
+    return 'Just now';
+  };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 h-[calc(100vh-8rem)] gap-4">
@@ -46,17 +78,22 @@ export function ChatLayout({ messages, team }: ChatLayoutProps) {
       <div className="md:col-span-2 lg:col-span-3 flex flex-col h-full bg-card rounded-xl">
         <ScrollArea className="flex-1 p-4">
           <div className="space-y-4">
-            {messages.map((msg, index) => {
-              const isCurrentUser = msg.author.name === currentUser.name;
+            {isLoading && (
+              <div className="flex justify-center items-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            )}
+            {!isLoading && messages.map((msg) => {
+              const isCurrentUserMsg = msg.author.name === currentUser?.name;
               return (
                 <div
                   key={msg.id}
                   className={cn(
                     "flex items-end gap-2",
-                    isCurrentUser ? "justify-end" : "justify-start"
+                    isCurrentUserMsg ? "justify-end" : "justify-start"
                   )}
                 >
-                  {!isCurrentUser && (
+                  {!isCurrentUserMsg && (
                     <Avatar className="h-8 w-8">
                        <AvatarImage src={msg.author.avatarUrl} alt={msg.author.name} data-ai-hint="person face" />
                        <AvatarFallback>{msg.author.initials}</AvatarFallback>
@@ -65,21 +102,21 @@ export function ChatLayout({ messages, team }: ChatLayoutProps) {
                   <div
                     className={cn(
                       "max-w-xs lg:max-w-md rounded-lg p-3 text-sm",
-                      isCurrentUser
+                      isCurrentUserMsg
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted"
                     )}
                   >
-                    {!isCurrentUser && <p className="font-semibold text-xs mb-1">{msg.author.name}</p>}
+                    {!isCurrentUserMsg && <p className="font-semibold text-xs mb-1">{msg.author.name}</p>}
                     <p>{msg.message}</p>
-                    <p className={cn("text-xs mt-1", isCurrentUser ? "text-primary-foreground/70" : "text-muted-foreground/70")}>
-                        {msg.timestamp}
+                    <p className={cn("text-xs mt-1", isCurrentUserMsg ? "text-primary-foreground/70" : "text-muted-foreground/70")}>
+                        {formatTimestamp(msg.timestamp)}
                     </p>
                   </div>
-                  {isCurrentUser && (
+                  {isCurrentUserMsg && currentUser && (
                     <Avatar className="h-8 w-8">
-                      <AvatarImage src={msg.author.avatarUrl} alt={msg.author.name} data-ai-hint="person face"/>
-                      <AvatarFallback>{msg.author.initials}</AvatarFallback>
+                      <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} data-ai-hint="person face"/>
+                      <AvatarFallback>{currentUser.initials}</AvatarFallback>
                     </Avatar>
                   )}
                 </div>
@@ -88,13 +125,16 @@ export function ChatLayout({ messages, team }: ChatLayoutProps) {
           </div>
         </ScrollArea>
         <div className="p-4 border-t">
-          <form className="flex items-center gap-2">
+          <form onSubmit={handleSendMessage} className="flex items-center gap-2">
             <Input
               placeholder="Type a message..."
               className="flex-1"
               autoComplete="off"
+              value={newMessage}
+              onChange={(e) => setNewMessage(e.target.value)}
+              disabled={!currentUser}
             />
-            <Button type="submit" size="icon">
+            <Button type="submit" size="icon" disabled={!currentUser || !newMessage.trim()}>
               <Send className="h-4 w-4" />
               <span className="sr-only">Send</span>
             </Button>
