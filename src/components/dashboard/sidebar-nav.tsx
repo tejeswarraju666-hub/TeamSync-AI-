@@ -82,7 +82,7 @@ export function SidebarNav({ isMobile = false }: { isMobile?: boolean }) {
               <AccordionContent className="pt-2">
                 <nav className="grid items-start px-4 text-sm font-medium">
                 {settingsNavItems.map(({ href, label, icon: Icon }) => {
-                    const isActive = pathname + (typeof window !== 'undefined' ? window.location.hash : '') === href;
+                    const isActive = typeof window !== 'undefined' && (pathname + window.location.hash === href);
                     return (
                         <Link
                         key={label}
