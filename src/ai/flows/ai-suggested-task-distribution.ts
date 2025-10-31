@@ -11,28 +11,11 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SuggestedTaskDistributionInputSchema = z.object({
-  teamMembers: z.array(
-    z.object({
-      name: z.string().describe('The name of the team member.'),
-      skills: z.array(z.string()).describe('The skills of the team member.'),
-      availability: z
-        .string()
-        .describe(
-          'The availability of the team member, e.g., number of hours per week.'
-        ),
-    })
-  ).describe('The list of team members and their skills and availability.'),
-  tasks: z.array(
-    z.object({
-      name: z.string().describe('The name of the task.'),
-      description: z.string().describe('The description of the task.'),
-      requiredSkills: z
-        .array(z.string())
-        .describe('The skills required for the task.'),
-      priority: z.string().describe('The priority of the task (high, medium, low).'),
-    })
-  ).describe('The list of tasks to be assigned.'),
-  projectDescription: z.string().describe('A description of the project.'),
+  projectContext: z
+    .string()
+    .describe(
+      'A natural language description of the project, including team members (with skills and availability) and tasks (with descriptions, required skills, and priority).'
+    ),
 });
 export type SuggestedTaskDistributionInput = z.infer<
   typeof SuggestedTaskDistributionInputSchema
@@ -61,23 +44,16 @@ const prompt = ai.definePrompt({
   name: 'suggestTaskDistributionPrompt',
   input: {schema: SuggestedTaskDistributionInputSchema},
   output: {schema: SuggestedTaskDistributionOutputSchema},
-  prompt: `You are an AI project manager. Your task is to distribute tasks to team members based on their skills, availability, and the project needs.
+  prompt: `You are an expert AI project manager. Your task is to analyze the provided project context and distribute tasks to team members based on their skills, availability, and the project needs.
 
-Project Description: {{{projectDescription}}}
+Project Context:
+{{{projectContext}}}
 
-Team Members:
-{{#each teamMembers}}
-  - Name: {{name}}, Skills: {{skills}}, Availability: {{availability}}
-{{/each}}
+Carefully analyze the team members' skills, their availability (e.g., full-time, part-time, hours per week), and the requirements and priority of each task.
 
-Tasks:
-{{#each tasks}}
-  - Name: {{name}}, Description: {{description}}, Required Skills: {{requiredSkills}}, Priority: {{priority}}
-{{/each}}
+Suggest a task distribution plan. For each task, assign it to the most suitable team member and provide a concise, clear reason for the assignment. Your reasoning should directly reference the team member's skills, availability, and how they align with the task's requirements.
 
-Suggest a task distribution plan. For each task, assign it to the most suitable team member and explain the reason for the assignment. Consider their skills, availability, and the task requirements.
-
-Output in JSON format:
+Output the result in the required JSON format.
 `,
 });
 

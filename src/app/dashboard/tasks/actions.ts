@@ -15,22 +15,15 @@ export async function getTaskSuggestions(
   prevState: TaskDistributionState,
   formData: FormData
 ): Promise<TaskDistributionState> {
-  const teamMembersStr = formData.get("teamMembers") as string;
-  const tasksStr = formData.get("tasks") as string;
-  const projectDescription = formData.get("projectDescription") as string;
+  const projectContext = formData.get("projectContext") as string;
 
-  if (!teamMembersStr || !tasksStr || !projectDescription) {
-    return { error: "All fields are required." };
+  if (!projectContext) {
+    return { error: "Please provide the project context." };
   }
 
   try {
-    const teamMembers = JSON.parse(teamMembersStr);
-    const tasks = JSON.parse(tasksStr);
-
     const input: SuggestedTaskDistributionInput = {
-      teamMembers,
-      tasks,
-      projectDescription,
+      projectContext,
     };
     
     const result = await suggestTaskDistribution(input);
@@ -42,9 +35,6 @@ export async function getTaskSuggestions(
     return { result };
   } catch (e) {
     console.error(e);
-    if (e instanceof SyntaxError) {
-      return { error: "Invalid JSON format. Please check the team and task data." };
-    }
     return { error: "An unexpected error occurred while generating suggestions." };
   }
 }
