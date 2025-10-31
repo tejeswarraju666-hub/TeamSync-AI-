@@ -21,15 +21,19 @@ export type SuggestedTaskDistributionInput = z.infer<
   typeof SuggestedTaskDistributionInputSchema
 >;
 
-const SuggestedTaskDistributionOutputSchema = z.array(
-  z.object({
-    taskName: z.string().describe('The name of the task.'),
-    teamMemberName: z.string().describe('The name of the assigned team member.'),
-    reason: z
-      .string()
-      .describe('The reason for assigning the task to the team member.'),
-  })
-);
+const SuggestedTaskDistributionOutputSchema = z.object({
+  summary: z.string().describe("A brief, professional summary of the task distribution plan. This should be a natural language paragraph."),
+  assignments: z.array(
+    z.object({
+      taskName: z.string().describe('The name of the task.'),
+      teamMemberName: z.string().describe('The name of the assigned team member.'),
+      reason: z
+        .string()
+        .describe('The reason for assigning the task to the team member.'),
+    })
+  ).describe("The list of task assignments.")
+});
+
 export type SuggestedTaskDistributionOutput = z.infer<
   typeof SuggestedTaskDistributionOutputSchema
 >;
@@ -44,14 +48,14 @@ const prompt = ai.definePrompt({
   name: 'suggestTaskDistributionPrompt',
   input: {schema: SuggestedTaskDistributionInputSchema},
   output: {schema: SuggestedTaskDistributionOutputSchema},
-  prompt: `You are an expert AI project manager. Your task is to analyze the provided project context and distribute tasks to team members based on their skills, availability, and the project needs.
+  prompt: `You are an expert AI project manager, acting as a helpful and insightful agent. Your task is to analyze the provided project context and distribute tasks to team members based on their skills, availability, and the project needs.
 
 Project Context:
 {{{projectContext}}}
 
 Carefully analyze the team members' skills, their availability (e.g., full-time, part-time, hours per week), and the requirements and priority of each task.
 
-Suggest a task distribution plan. For each task, assign it to the most suitable team member and provide a concise, clear reason for the assignment. Your reasoning should directly reference the team member's skills, availability, and how they align with the task's requirements.
+Start by providing a professional, natural language summary of your distribution plan. Then, suggest a task distribution plan as a list of assignments. For each task, assign it to the most suitable team member and provide a concise, clear reason for the assignment. Your reasoning should directly reference the team member's skills, availability, and how they align with the task's requirements.
 
 Output the result in the required JSON format.
 `,

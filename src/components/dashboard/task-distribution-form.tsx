@@ -87,7 +87,9 @@ export function TaskDistributionForm() {
         <Card>
           <CardHeader>
             <CardTitle>AI-Suggested Task Assignments</CardTitle>
-            <CardDescription>Here is the optimal distribution of tasks based on your input.</CardDescription>
+            <CardDescription>
+              {state.result.summary}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
@@ -99,7 +101,7 @@ export function TaskDistributionForm() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {state.result.map((suggestion) => (
+                {state.result.assignments.map((suggestion) => (
                   <TableRow key={suggestion.taskName}>
                     <TableCell className="font-medium">{suggestion.taskName}</TableCell>
                     <TableCell>{suggestion.teamMemberName}</TableCell>

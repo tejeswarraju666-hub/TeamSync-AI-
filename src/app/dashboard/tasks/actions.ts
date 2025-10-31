@@ -1,13 +1,9 @@
 "use server";
 
-import { suggestTaskDistribution, SuggestedTaskDistributionInput } from "@/ai/flows/ai-suggested-task-distribution";
+import { suggestTaskDistribution, SuggestedTaskDistributionInput, SuggestedTaskDistributionOutput } from "@/ai/flows/ai-suggested-task-distribution";
 
 export interface TaskDistributionState {
-  result?: {
-    taskName: string;
-    teamMemberName: string;
-    reason: string;
-  }[];
+  result?: SuggestedTaskDistributionOutput;
   error?: string;
 }
 
@@ -28,7 +24,7 @@ export async function getTaskSuggestions(
     
     const result = await suggestTaskDistribution(input);
     
-    if (!result || result.length === 0) {
+    if (!result || !result.assignments || result.assignments.length === 0) {
         return { error: "The AI could not generate suggestions. Please check your input." };
     }
 
