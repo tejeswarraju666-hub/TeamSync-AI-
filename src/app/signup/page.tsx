@@ -21,16 +21,16 @@ export default function SignupPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="first-name">First Name</Label>
-                <Input id="first-name" placeholder="Max" required />
+                <Input id="first-name" placeholder="First Name" required />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="last-name">Last Name</Label>
-                <Input id="last-name" placeholder="Robinson" required />
+                <Input id="last-name" placeholder="Last Name" required />
               </div>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="name@example.com" required />
+              <Input id="email" type="email" placeholder="Email" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
