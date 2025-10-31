@@ -49,8 +49,8 @@ export function ChatLayout({ messages, team, currentUser, isLoading }: ChatLayou
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 h-[calc(100vh-8rem)] gap-4">
       {/* Team List */}
-      <div className="hidden md:flex flex-col border-r">
-        <div className="p-4 border-b">
+      <div className="hidden md:flex flex-col border-r-2 border-border">
+        <div className="p-4 border-b-2 border-border">
           <h2 className="text-xl font-bold font-headline">Team Chat</h2>
         </div>
         <ScrollArea className="flex-1">
@@ -124,7 +124,7 @@ export function ChatLayout({ messages, team, currentUser, isLoading }: ChatLayou
             })}
           </div>
         </ScrollArea>
-        <div className="p-4 border-t">
+        <div className="p-4 border-t-2 border-border">
           <form onSubmit={handleSendMessage} className="flex items-center gap-2">
             <Input
               placeholder="Type a message..."
