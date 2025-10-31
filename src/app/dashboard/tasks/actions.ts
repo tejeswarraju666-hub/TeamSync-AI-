@@ -12,6 +12,9 @@ export async function getTaskSuggestions(
   formData: FormData
 ): Promise<TaskDistributionState> {
   const projectContext = formData.get("projectContext") as string;
+  const images = formData.getAll("images") as string[];
+  const links = formData.getAll("links") as string[];
+
 
   if (!projectContext) {
     return { error: "Please provide the project context." };
@@ -20,6 +23,8 @@ export async function getTaskSuggestions(
   try {
     const input: SuggestedTaskDistributionInput = {
       projectContext,
+      images,
+      links,
     };
     
     const result = await suggestTaskDistribution(input);

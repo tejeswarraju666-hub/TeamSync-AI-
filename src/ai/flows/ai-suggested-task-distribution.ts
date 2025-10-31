@@ -16,6 +16,8 @@ const SuggestedTaskDistributionInputSchema = z.object({
     .describe(
       'A natural language description of the project, including team members (with skills and availability) and tasks (with descriptions, required skills, and priority).'
     ),
+    images: z.array(z.string()).optional().describe("A list of image data URIs to provide visual context."),
+    links: z.array(z.string()).optional().describe("A list of URLs for additional context."),
 });
 export type SuggestedTaskDistributionInput = z.infer<
   typeof SuggestedTaskDistributionInputSchema
@@ -50,10 +52,26 @@ const prompt = ai.definePrompt({
   output: {schema: SuggestedTaskDistributionOutputSchema},
   prompt: `You are an expert AI project manager, acting as a helpful and insightful agent. Your task is to analyze the provided project context and distribute tasks to team members based on their skills, availability, and the project needs.
 
-Project Context:
+The user has provided the following context. Use all of it to inform your recommendation.
+
+Project Description:
 {{{projectContext}}}
 
-Carefully analyze the team members' skills, their availability (e.g., full-time, part-time, hours per week), and the requirements and priority of each task.
+{{#if links}}
+Reference Links:
+{{#each links}}
+- {{{this}}}
+{{/each}}
+{{/if}}
+
+{{#if images}}
+Reference Images:
+{{#each images}}
+{{media url=this}}
+{{/each}}
+{{/if}}
+
+Carefully analyze the team members' skills, their availability (e.g., full-time, part-time, hours per week), and the requirements and priority of each task based on ALL the provided information.
 
 Start by providing a professional, natural language summary of your distribution plan. Then, suggest a task distribution plan as a list of assignments. For each task, assign it to the most suitable team member and provide a concise, clear reason for the assignment. Your reasoning should directly reference the team member's skills, availability, and how they align with the task's requirements.
 
