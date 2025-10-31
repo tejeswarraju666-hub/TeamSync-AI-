@@ -11,9 +11,10 @@ export default function ChatPage() {
   const { user } = useUser();
   
   const messagesQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    // Only create the query if the user is authenticated and firestore is available.
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'chatRooms', 'general', 'messages'), orderBy('timestamp', 'asc'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: messages, isLoading } = useCollection<Omit<ChatMessageType, 'id' | 'author'>>(messagesQuery);
 
