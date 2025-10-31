@@ -17,10 +17,10 @@ export default function SettingsPage() {
   const getInitials = (name: string | null | undefined) => {
     if (!name) return 'U';
     const names = name.split(' ');
-    if (names.length > 1) {
+    if (names.length > 1 && names[0] && names[1]) {
       return `${names[0][0]}${names[1][0]}`;
     }
-    return names[0][0];
+    return names[0]?.[0] || 'U';
   };
 
   const handleAvatarClick = () => {
@@ -35,9 +35,6 @@ export default function SettingsPage() {
       console.log("Selected file:", file.name);
     }
   };
-
-  // Split displayName into first and last names for the form
-  const [firstName, lastName] = user?.displayName?.split(' ') || ['', ''];
 
   return (
     <div className="space-y-6">
@@ -72,15 +69,9 @@ export default function SettingsPage() {
                         accept="image/*"
                     />
                 </div>
-                <div className="grid grid-cols-2 gap-4 flex-1">
-                    <div className="space-y-2">
-                        <Label htmlFor="firstName">First Name</Label>
-                        <Input id="firstName" defaultValue={firstName} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="lastName">Last Name</Label>
-                        <Input id="lastName" defaultValue={lastName} />
-                    </div>
+                <div className="space-y-2 flex-1">
+                    <Label htmlFor="fullName">Full Name</Label>
+                    <Input id="fullName" defaultValue={user?.displayName || ''} />
                 </div>
             </div>
 
