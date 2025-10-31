@@ -5,16 +5,16 @@
  * This ruleset enforces a user-ownership model for user profiles and a role-based access control model for chat rooms and messages.
  *
  * Data Structure:
- * - User profiles are stored under `/users/{userId}`, accessible only to the authenticated user.
+ * - User profiles are stored under `/users/{userId}`, accessible only to the authenticated user for writes, but readable by any authenticated user.
  * - Chat rooms are stored under `/chatRooms/{chatRoomId}`, with access controlled by a `members` map.
  * - Chat messages are stored under `/chatRooms/{chatRoomId}/messages/{messageId}`, inheriting access control from the parent chat room's `members` map.
  * - Tasks and Contributions are stored in the top-level `/tasks` and `/contributions` collections, respectively.  Tasks are generally open read with owner writes. Contributions are generally private data.
  *
  * Key Security Decisions:
- * - Users can only access their own profile data.
+ * - Users can only create/update/delete their own profile data.
+ * - Any authenticated user can read other users' profile data (for team display).
  * - Chat room access is governed by a `members` map on the `chatRoom` document.
  * - Chat message access inherits from the parent chat room's membership.
- * - Listing of user documents is disallowed.
  * - Read access is open for tasks, while write access is restricted to the task's assignee.
  * - Admin users (with a custom claim `role: 'admin'`) have special read privileges.
  *
@@ -36,19 +36,17 @@ service cloud.firestore {
     /**
      * @description Controls access to user profile data.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user creates their own profile if the userId matches their auth.uid.
-     * @allow (get, update, delete) - Authenticated user accesses their own profile if the userId matches their auth.uid.
-     * @deny (create, get, update, delete) - Any user attempts to access a profile that doesn't belong to them.
-     * @deny (list) - Listing all users is not allowed.
-     * @principle Enforces strict user-ownership for profile data.
+     * @allow (create, update, delete) - Authenticated user modifies their own profile.
+     * @allow (get, list) - Any authenticated user can read user profiles for team display.
+     * @deny (create, update, delete) - Any user attempts to access a profile that doesn't belong to them.
+     * @principle Enforces user-ownership for writes, but allows reads for team functionality.
      */
     match /users/{userId} {
       function isOwner(userId) {
         return request.auth != null && request.auth.uid == userId;
       }
-      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
-      allow get, update, delete: if isOwner(userId);
-      allow list: if false;
+      allow create, update, delete: if isOwner(userId);
+      allow get, list: if isSignedIn();
     }
 
     /**

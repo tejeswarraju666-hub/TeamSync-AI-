@@ -8,8 +8,11 @@ export type UserProfile = {
 }
 
 export type TeamMember = {
+  id: string;
   name: string;
   avatarUrl: string;
+  email: string;
+  role: string;
   initials: string;
 };
 
