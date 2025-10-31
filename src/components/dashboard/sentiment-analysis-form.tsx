@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { getSentimentAnalysis } from '@/app/dashboard/sentiment/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,7 +31,7 @@ function SubmitButton() {
 }
 
 export function SentimentAnalysisForm() {
-  const [state, formAction] = useFormState(getSentimentAnalysis, {});
+  const [state, formAction] = useActionState(getSentimentAnalysis, {});
 
   const getSentimentStyle = (sentiment: 'positive' | 'negative' | 'neutral' | undefined) => {
     switch (sentiment) {
