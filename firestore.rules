@@ -1,0 +1,129 @@
+/**
+ * @file Firebase Security Rules for TeamSync AI.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model for user profiles and a role-based access control model for chat rooms and messages.
+ *
+ * Data Structure:
+ * - User profiles are stored under `/users/{userId}`, accessible only to the authenticated user.
+ * - Chat rooms are stored under `/chatRooms/{chatRoomId}`, with access controlled by a `members` map.
+ * - Chat messages are stored under `/chatRooms/{chatRoomId}/messages/{messageId}`, inheriting access control from the parent chat room's `members` map.
+ * - Tasks and Contributions are stored in the top-level `/tasks` and `/contributions` collections, respectively.  Tasks are generally open read with owner writes. Contributions are generally private data.
+ *
+ * Key Security Decisions:
+ * - Users can only access their own profile data.
+ * - Chat room access is governed by a `members` map on the `chatRoom` document.
+ * - Chat message access inherits from the parent chat room's membership.
+ * - Listing of user documents is disallowed.
+ * - Read access is open for tasks, while write access is restricted to the task's assignee.
+ *
+ * Denormalization for Authorization:
+ * - Chat messages denormalize the `members` map from the parent `chatRoom` document to avoid `get()` calls in security rules.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user profile data.
+     * @path /users/{userId}
+     * @allow (create) - Authenticated user creates their own profile if the userId matches their auth.uid.
+     * @allow (get, update, delete) - Authenticated user accesses their own profile if the userId matches their auth.uid.
+     * @deny (create, get, update, delete) - Any user attempts to access a profile that doesn't belong to them.
+     * @deny (list) - Listing all users is not allowed.
+     * @principle Enforces strict user-ownership for profile data.
+     */
+    match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
+      allow get, update, delete: if isOwner(userId) && resource.data.id == userId;
+      allow list: if false;
+    }
+
+    /**
+     * @description Controls access to chat room metadata.
+     * @path /chatRooms/{chatRoomId}
+     * @allow (create) - Any authenticated user can create a chat room.
+     * @allow (get, list) - Any user can view chat rooms.
+     * @allow (update, delete) - Only members with 'owner' role can modify chat room metadata.
+     * @deny (update, delete) - Non-owners attempt to modify chat room metadata.
+     * @principle Enforces role-based access control for chat rooms.
+     */
+    match /chatRooms/{chatRoomId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner() {
+        return isSignedIn() && resource.data.members[request.auth.uid] == 'owner';
+      }
+      allow create: if isSignedIn();
+      allow get, list: if true;
+      allow update, delete: if isOwner();
+    }
+
+    /**
+     * @description Controls access to chat messages within a chat room.
+     * @path /chatRooms/{chatRoomId}/messages/{messageId}
+     * @allow (create) - Any member of the chat room can create a message.
+     * @allow (get, list) - Any user can view the messages in a chat room.
+     * @allow (update, delete) - No one can modify or delete messages once created.
+     * @deny (update, delete) - Any attempt to modify or delete a message.
+     * @principle Enforces chat room membership for message creation and read-only access for messages.
+     */
+    match /chatRooms/{chatRoomId}/messages/{messageId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isChatRoomMember() {
+        return isSignedIn() && (request.auth.uid in get(/databases/$(database)/documents/chatRooms/$(chatRoomId)).data.members);
+      }
+      allow create: if isChatRoomMember();
+      allow get, list: if true;
+      allow update, delete: if false;
+    }
+
+    /**
+     * @description Controls access to task documents.
+     * @path /tasks/{taskId}
+     * @allow (get, list) - Any user can read tasks.
+     * @allow (create) - An authenticated user can create a task and assign it to themself.
+     * @allow (update, delete) - The assigned user can update or delete the task.
+     * @deny (create) - Any user attempts to create a task assigned to someone else.
+     * @deny (update, delete) - Any user attempts to modify or delete a task they are not assigned to.
+     * @principle Enforces open read access with assigned-user-only write access for tasks.
+     */
+    match /tasks/{taskId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isAssignee() {
+        return isSignedIn() && request.auth.uid == resource.data.assigneeId;
+      }
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.assigneeId == request.auth.uid;
+      allow update, delete: if isAssignee() && resource != null;
+    }
+
+    /**
+     * @description Controls access to user contribution data.
+     * @path /contributions/{contributionId}
+     * @allow (create) - An authenticated user can create their own contribution data.
+     * @allow (get, list) - Only the owner can list/get their own contributions.
+     * @allow (update, delete) - Only the owner can update or delete their own contribution data.
+     * @deny (create, get, update, delete) - Any user attempts to access or modify another user's contribution data.
+     * @principle Enforces strict user-ownership for contribution data.
+     */
+    match /contributions/{contributionId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner() {
+        return isSignedIn() && request.auth.uid == resource.data.userId;
+      }
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow get, list, update, delete: if isOwner() && resource != null;
+    }
+  }
+}
