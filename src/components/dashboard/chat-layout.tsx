@@ -59,7 +59,7 @@ export function ChatLayout({ messages, team, currentUser, isLoading }: ChatLayou
           <div className="p-4 space-y-4">
             {team.map((member) => (
               <div key={member.name} className="flex items-center gap-3">
-                <Avatar className="h-10 w-10">
+                <Avatar className="h-10 w-10 border-2 border-black">
                   <AvatarImage src={member.avatarUrl} alt={member.name} data-ai-hint="person face" />
                   <AvatarFallback>{member.initials}</AvatarFallback>
                 </Avatar>
@@ -96,7 +96,7 @@ export function ChatLayout({ messages, team, currentUser, isLoading }: ChatLayou
                   )}
                 >
                   {!isCurrentUserMsg && (
-                    <Avatar className="h-8 w-8">
+                    <Avatar className="h-8 w-8 border-2 border-black">
                        <AvatarImage src={msg.author.avatarUrl} alt={msg.author.name} data-ai-hint="person face" />
                        <AvatarFallback>{msg.author.initials}</AvatarFallback>
                     </Avatar>
@@ -116,7 +116,7 @@ export function ChatLayout({ messages, team, currentUser, isLoading }: ChatLayou
                     </p>
                   </div>
                   {isCurrentUserMsg && currentUser && (
-                    <Avatar className="h-8 w-8">
+                    <Avatar className="h-8 w-8 border-2 border-black">
                       <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} data-ai-hint="person face"/>
                       <AvatarFallback>{currentUser.initials}</AvatarFallback>
                     </Avatar>
