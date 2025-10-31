@@ -1,9 +1,10 @@
 'use client';
 
+import { useMemo } from 'react';
 import { ChatLayout } from "@/components/dashboard/chat-layout";
 import { useCollection, useFirebase, useMemoFirebase, useUser } from "@/firebase";
 import { collection, query, orderBy } from 'firebase/firestore';
-import { TeamMember, ChatMessage as ChatMessageType, UserProfile } from "@/lib/types";
+import { TeamMember, ChatMessage as ChatMessageType } from "@/lib/types";
 
 export default function ChatPage() {
   const { firestore } = useFirebase();
