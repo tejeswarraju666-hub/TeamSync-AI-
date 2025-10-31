@@ -1,5 +1,12 @@
 import { Timestamp } from "firebase/firestore";
 
+export type UserProfile = {
+  id: string;
+  username: string;
+  email: string;
+  photoURL?: string;
+}
+
 export type TeamMember = {
   name: string;
   avatarUrl: string;

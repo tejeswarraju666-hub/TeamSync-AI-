@@ -3,19 +3,24 @@
 import { ChatLayout } from "@/components/dashboard/chat-layout";
 import { useCollection, useFirebase, useMemoFirebase, useUser } from "@/firebase";
 import { collection, query, orderBy } from 'firebase/firestore';
-import { TeamMember, ChatMessage as ChatMessageType } from "@/lib/types";
+import { TeamMember, ChatMessage as ChatMessageType, UserProfile } from "@/lib/types";
 
 export default function ChatPage() {
   const { firestore } = useFirebase();
   const { user } = useUser();
   
   const messagesQuery = useMemoFirebase(() => {
-    // Only create the query if the user is authenticated and firestore is available.
     if (!firestore || !user) return null;
     return query(collection(firestore, 'chatRooms', 'general', 'messages'), orderBy('timestamp', 'asc'));
   }, [firestore, user]);
 
-  const { data: messages, isLoading } = useCollection<Omit<ChatMessageType, 'id' | 'author'>>(messagesQuery);
+  const usersQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'users'));
+  }, [firestore, user]);
+
+  const { data: messages, isLoading: isLoadingMessages } = useCollection<Omit<ChatMessageType, 'id' | 'author'>>(messagesQuery);
+  const { data: users, isLoading: isLoadingUsers } = useCollection<UserProfile>(usersQuery);
 
   const currentUser: TeamMember | undefined = user ? {
     name: user.displayName || user.email || 'Anonymous',
@@ -23,8 +28,14 @@ export default function ChatPage() {
     initials: user.displayName ? user.displayName.charAt(0).toUpperCase() : (user.email ? user.email.charAt(0).toUpperCase() : 'A')
   } : undefined;
 
+  const team: TeamMember[] = users?.map(u => ({
+    name: u.username || 'Anonymous User',
+    avatarUrl: u.photoURL || `https://i.pravatar.cc/150?u=${u.id}`,
+    initials: u.username ? u.username.charAt(0).toUpperCase() : 'A'
+  })) || [];
+
   const enrichedMessages = messages?.map(msg => {
-    const author = {
+    const author = team.find(t => t.name === msg.authorName) || {
       name: msg.authorName,
       avatarUrl: `https://i.pravatar.cc/150?u=${msg.authorName}`,
       initials: msg.authorName.charAt(0)
@@ -33,5 +44,5 @@ export default function ChatPage() {
   }) || [];
 
 
-  return <ChatLayout messages={enrichedMessages as ChatMessageType[]} team={[]} currentUser={currentUser} isLoading={isLoading} />;
+  return <ChatLayout messages={enrichedMessages as ChatMessageType[]} team={team} currentUser={currentUser} isLoading={isLoadingMessages || isLoadingUsers} />;
 }
