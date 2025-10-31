@@ -11,16 +11,28 @@ export default function ChatPage() {
   
   const messagesQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
+    // Query messages from a specific, public chat room.
     return query(collection(firestore, 'chatRooms', 'general', 'messages'), orderBy('timestamp', 'asc'));
   }, [firestore, user]);
 
-  const usersQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return query(collection(firestore, 'users'));
-  }, [firestore, user]);
-
   const { data: messages, isLoading: isLoadingMessages } = useCollection<Omit<ChatMessageType, 'id' | 'author'>>(messagesQuery);
-  const { data: users, isLoading: isLoadingUsers } = useCollection<UserProfile>(usersQuery);
+  
+  // Since we cannot query all users, we derive the team from the message authors.
+  // This is a temporary measure for demonstration. A real app would manage members in the chatRoom document.
+  const team: TeamMember[] = useMemo(() => {
+    if (!messages) return [];
+    const members: { [key: string]: TeamMember } = {};
+    messages.forEach(msg => {
+      if (!members[msg.authorName]) {
+        members[msg.authorName] = {
+          name: msg.authorName,
+          avatarUrl: `https://i.pravatar.cc/150?u=${msg.authorName}`, // Generate consistent avatar
+          initials: msg.authorName.charAt(0).toUpperCase()
+        };
+      }
+    });
+    return Object.values(members);
+  }, [messages]);
 
   const currentUser: TeamMember | undefined = user ? {
     name: user.displayName || user.email || 'Anonymous',
@@ -28,13 +40,8 @@ export default function ChatPage() {
     initials: user.displayName ? user.displayName.charAt(0).toUpperCase() : (user.email ? user.email.charAt(0).toUpperCase() : 'A')
   } : undefined;
 
-  const team: TeamMember[] = users?.map(u => ({
-    name: u.username || 'Anonymous User',
-    avatarUrl: u.photoURL || `https://i.pravatar.cc/150?u=${u.id}`,
-    initials: u.username ? u.username.charAt(0).toUpperCase() : 'A'
-  })) || [];
-
   const enrichedMessages = messages?.map(msg => {
+    // Find author from the dynamically generated team list or create a fallback.
     const author = team.find(t => t.name === msg.authorName) || {
       name: msg.authorName,
       avatarUrl: `https://i.pravatar.cc/150?u=${msg.authorName}`,
@@ -44,5 +51,5 @@ export default function ChatPage() {
   }) || [];
 
 
-  return <ChatLayout messages={enrichedMessages as ChatMessageType[]} team={team} currentUser={currentUser} isLoading={isLoadingMessages || isLoadingUsers} />;
+  return <ChatLayout messages={enrichedMessages as ChatMessageType[]} team={team} currentUser={currentUser} isLoading={isLoadingMessages} />;
 }
