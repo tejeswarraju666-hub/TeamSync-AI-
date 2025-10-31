@@ -3,7 +3,9 @@
 import type { TeamMember } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
-import { Mail, Briefcase } from "lucide-react";
+import { Mail, Briefcase, Copy } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "../ui/button";
 
 interface TeamMemberCardProps {
     member: TeamMember;
@@ -16,6 +18,17 @@ const getInitials = (name: string) => {
 
 
 export function TeamMemberCard({ member }: TeamMemberCardProps) {
+    const { toast } = useToast();
+
+    const copyInviteCode = () => {
+        if(member.teamInviteCode) {
+            navigator.clipboard.writeText(member.teamInviteCode);
+            toast({
+                title: 'Copied to Clipboard!',
+                description: 'The invite code has been copied.'
+            })
+        }
+    }
     return (
         <Card>
             <CardContent className="flex flex-col items-center text-center p-6">
@@ -34,6 +47,17 @@ export function TeamMemberCard({ member }: TeamMemberCardProps) {
                         <span>{member.role || 'Developer'}</span>
                     </div>
                 </div>
+                {member.teamInviteCode && (
+                    <div className="mt-4 w-full">
+                        <p className="text-xs text-muted-foreground mb-1">Invite Code</p>
+                        <div className="flex items-center justify-center gap-2 bg-muted p-2 rounded-md">
+                            <span className="font-mono text-sm">{member.teamInviteCode}</span>
+                            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={copyInviteCode}>
+                                <Copy className="h-4 w-4"/>
+                            </Button>
+                        </div>
+                    </div>
+                )}
             </CardContent>
         </Card>
     );

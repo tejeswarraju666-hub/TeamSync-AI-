@@ -14,6 +14,7 @@ export type TeamMember = {
   email: string;
   role: string;
   initials: string;
+  teamInviteCode?: string;
 };
 
 export type PullRequest = {

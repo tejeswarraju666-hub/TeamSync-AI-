@@ -8,9 +8,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirebase } from '@/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
+import { generateInviteCode } from "@/lib/utils";
 
 
 export default function SignupPage() {
@@ -22,6 +24,7 @@ export default function SignupPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const auth = useAuth();
+  const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
@@ -34,18 +37,32 @@ export default function SignupPage() {
     e.preventDefault();
     setError(null);
     setIsLoading(true);
-    if (!auth) {
+    if (!auth || !firestore) {
       setError("Authentication service is not available.");
       setIsLoading(false);
       return;
     }
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      if (userCredential && userCredential.user) {
-        await updateProfile(userCredential.user, {
-            displayName: `${firstName} ${lastName}`.trim()
+      const newUser = userCredential.user;
+      if (newUser) {
+        const displayName = `${firstName} ${lastName}`.trim();
+        await updateProfile(newUser, {
+            displayName: displayName
         });
-        // The onAuthStateChanged listener in FirebaseProvider will handle the redirect
+        
+        // Create user document in Firestore
+        const userRef = doc(firestore, "users", newUser.uid);
+        await setDoc(userRef, {
+            id: newUser.uid,
+            username: displayName,
+            email: newUser.email,
+            registrationDate: serverTimestamp(),
+            avatarUrl: newUser.photoURL || `https://i.pravatar.cc/150?u=${newUser.uid}`,
+            role: 'Developer', // default role
+            teamInviteCode: generateInviteCode()
+        });
+
       }
     } catch (err: any) {
       if (err.code === 'auth/email-already-in-use') {
