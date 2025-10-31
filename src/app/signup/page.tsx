@@ -9,9 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
 import { useAuth, useUser } from '@/firebase';
-import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { Loader2 } from "lucide-react";
-import { updateProfile } from "firebase/auth";
 
 
 export default function SignupPage() {
@@ -20,6 +19,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
@@ -33,16 +33,30 @@ export default function SignupPage() {
   const handleSignUp = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setIsLoading(true);
+    if (!auth) {
+      setError("Authentication service is not available.");
+      setIsLoading(false);
+      return;
+    }
     try {
-      const userCredential = await initiateEmailSignUp(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       if (userCredential && userCredential.user) {
         await updateProfile(userCredential.user, {
-            displayName: `${firstName} ${lastName}`
+            displayName: `${firstName} ${lastName}`.trim()
         });
         // The onAuthStateChanged listener in FirebaseProvider will handle the redirect
       }
     } catch (err: any) {
-      setError(err.message);
+      if (err.code === 'auth/email-already-in-use') {
+        setError('This email address is already in use. Please log in.');
+      } else if (err.code === 'auth/weak-password') {
+        setError('The password is too weak. Please use at least 6 characters.');
+      } else {
+        setError(err.message);
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -82,11 +96,11 @@ export default function SignupPage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" required value={password} />
+              <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             {error && <p className="text-destructive text-sm">{error}</p>}
-            <Button type="submit" className="w-full">
-                Create Account
+            <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Create Account'}
             </Button>
           </form>
           <div className="mt-4 text-center text-sm">
