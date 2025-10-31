@@ -11,6 +11,7 @@ import { Logo } from "@/components/logo";
 import { useAuth, useUser } from '@/firebase';
 import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { Loader2 } from "lucide-react";
+import { updateProfile } from "firebase/auth";
 
 
 export default function SignupPage() {
@@ -33,8 +34,13 @@ export default function SignupPage() {
     e.preventDefault();
     setError(null);
     try {
-      await initiateEmailSignUp(auth, email, password);
-      // The onAuthStateChanged listener in FirebaseProvider will handle the redirect
+      const userCredential = await initiateEmailSignUp(auth, email, password);
+      if (userCredential && userCredential.user) {
+        await updateProfile(userCredential.user, {
+            displayName: `${firstName} ${lastName}`
+        });
+        // The onAuthStateChanged listener in FirebaseProvider will handle the redirect
+      }
     } catch (err: any) {
       setError(err.message);
     }
@@ -76,7 +82,7 @@ export default function SignupPage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Input id="password" type="password" required value={password} />
             </div>
             {error && <p className="text-destructive text-sm">{error}</p>}
             <Button type="submit" className="w-full">
