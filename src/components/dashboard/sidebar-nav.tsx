@@ -8,6 +8,9 @@ import {
   Smile,
   MessagesSquare,
   Settings,
+  User,
+  Bell,
+  ThumbsUp,
 } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { cn } from '@/lib/utils';
@@ -18,6 +21,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { Separator } from '@/components/ui/separator';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
@@ -25,6 +29,12 @@ const navItems = [
   { href: '/dashboard/sentiment', label: 'Sentiment AI', icon: Smile },
   { href: '/dashboard/chat', label: 'Team Chat', icon: MessagesSquare },
 ];
+
+const settingsNavItems = [
+    { href: '/dashboard/settings#profile', label: 'Profile', icon: User },
+    { href: '/dashboard/settings#notifications', label: 'Notifications', icon: Bell },
+    { href: '/dashboard/settings#feedback', label: 'Feedback', icon: ThumbsUp },
+]
 
 export function SidebarNav({ isMobile = false }: { isMobile?: boolean }) {
   const pathname = usePathname();
@@ -58,14 +68,39 @@ export function SidebarNav({ isMobile = false }: { isMobile?: boolean }) {
           </nav>
         </div>
         <div className="mt-auto p-4">
-          <Separator className="my-2"/>
-          <Link
-            href="/dashboard/settings"
-            className={cn('flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary', pathname === '/dashboard/settings' && 'bg-muted text-primary')}
-          >
-            <Settings className="h-4 w-4" />
-            Settings
-          </Link>
+          <Accordion type="single" collapsible defaultValue={pathname.startsWith('/dashboard/settings') ? 'settings' : ''}>
+            <AccordionItem value="settings" className="border-b-0">
+              <AccordionTrigger className={cn(
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary hover:no-underline',
+                   pathname.startsWith('/dashboard/settings') && 'bg-muted text-primary'
+              )}>
+                 <div className='flex items-center gap-3'>
+                    <Settings className="h-4 w-4" />
+                    Settings
+                 </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-2">
+                <nav className="grid items-start px-4 text-sm font-medium">
+                {settingsNavItems.map(({ href, label, icon: Icon }) => {
+                    const isActive = pathname + (typeof window !== 'undefined' ? window.location.hash : '') === href;
+                    return (
+                        <Link
+                        key={label}
+                        href={href}
+                        className={cn(
+                            'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
+                            isActive && 'bg-muted text-primary'
+                        )}
+                        >
+                        <Icon className="h-4 w-4" />
+                        {label}
+                        </Link>
+                    );
+                })}
+                </nav>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </div>
       </div>
     </TooltipProvider>

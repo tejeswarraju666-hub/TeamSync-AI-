@@ -8,13 +8,15 @@ import { Label } from "@/components/ui/label";
 import { useFirebase, useUser } from "@/firebase";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Camera, Star, ThumbsUp } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { collection, serverTimestamp } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useSearchParams, useRouter } from 'next/navigation';
+
 
 function FeedbackCard() {
     const { firestore } = useFirebase();
@@ -206,6 +208,22 @@ function NotificationSettings() {
 }
 
 export default function SettingsPage() {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState('profile');
+
+  useEffect(() => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash) {
+      setActiveTab(hash);
+    }
+  }, []);
+
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    router.push(`/dashboard/settings#${value}`, { scroll: false });
+  };
+
+
   return (
     <div className="space-y-6">
       <div>
@@ -215,7 +233,7 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <Tabs defaultValue="profile" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
         <TabsList>
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>

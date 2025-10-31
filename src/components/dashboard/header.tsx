@@ -5,6 +5,9 @@ import { usePathname } from 'next/navigation';
 import {
   Search,
   CircleUser,
+  Bell,
+  User,
+  ThumbsUp,
 } from 'lucide-react';
 import {
   Breadcrumb,
@@ -50,9 +53,20 @@ export function Header() {
                     <DropdownMenuLabel>My Account</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                        <Link href="/dashboard/settings">Settings</Link>
+                        <Link href="/dashboard/settings#profile" className="flex items-center gap-2">
+                           <User className="h-4 w-4"/> Profile
+                        </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem>Support</DropdownMenuItem>
+                     <DropdownMenuItem asChild>
+                        <Link href="/dashboard/settings#notifications" className="flex items-center gap-2">
+                           <Bell className="h-4 w-4"/> Notifications
+                        </Link>
+                    </DropdownMenuItem>
+                     <DropdownMenuItem asChild>
+                        <Link href="/dashboard/settings#feedback" className="flex items-center gap-2">
+                           <ThumbsUp className="h-4 w-4"/> Feedback
+                        </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                      <DropdownMenuItem asChild>
                         <Link href="/login">Logout</Link>
