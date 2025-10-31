@@ -12,6 +12,7 @@ import {
   Bell,
   ThumbsUp,
   Users,
+  PieChart,
 } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { cn } from '@/lib/utils';
@@ -26,6 +27,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
+  { href: '/dashboard/analytics', label: 'Analytics', icon: PieChart },
   { href: '/dashboard/tasks', label: 'Task Board', icon: KanbanSquare },
   { href: '/dashboard/team', label: 'Team', icon: Users },
   { href: '/dashboard/sentiment', label: 'Sentiment AI', icon: Smile },
