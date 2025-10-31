@@ -29,9 +29,9 @@ export function TaskBoard() {
   const [newTask, setNewTask] = useState({ name: '', description: '', priority: 'Medium' });
 
   const tasksQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'tasks'), orderBy('dueDate', 'asc'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: tasks, isLoading } = useCollection<Task>(tasksQuery);
 
