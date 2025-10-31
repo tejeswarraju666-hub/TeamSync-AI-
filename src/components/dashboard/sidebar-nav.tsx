@@ -60,8 +60,8 @@ export function SidebarNav({ isMobile = false }: { isMobile?: boolean }) {
         <div className="mt-auto p-4">
           <Separator className="my-2"/>
           <Link
-            href="#"
-            className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+            href="/dashboard/settings"
+            className={cn('flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary', pathname === '/dashboard/settings' && 'bg-muted text-primary')}
           >
             <Settings className="h-4 w-4" />
             Settings
