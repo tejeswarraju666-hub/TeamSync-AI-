@@ -8,13 +8,22 @@ export type UserProfile = {
 }
 
 export type TeamMember = {
-  id: string;
+  id:string;
   name: string;
   avatarUrl: string;
   email: string;
   role: 'admin' | 'user';
   initials: string;
   teamInviteCode?: string;
+};
+
+export type Project = {
+  id: string;
+  title: string;
+  description: string;
+  status: 'On Track' | 'At Risk' | 'Off Track';
+  progress: number;
+  members: Pick<TeamMember, 'name' | 'avatarUrl' | 'initials'>[];
 };
 
 export type PullRequest = {

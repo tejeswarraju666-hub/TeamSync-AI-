@@ -6,11 +6,20 @@ import { RecentPrsCard } from '@/components/dashboard/recent-prs-card';
 import { StatCard } from '@/components/dashboard/stat-card';
 import type { Contribution, PullRequest, Stat } from '@/lib/types';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Loader2 } from 'lucide-react';
+import { seedDatabase } from '@/lib/seed-data';
 
 export default function DashboardPage() {
   const { firestore } = useFirebase();
+
+  // Seed database on initial load
+  useEffect(() => {
+    if (firestore) {
+      seedDatabase(firestore);
+    }
+  }, [firestore]);
+
 
   const contributionsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
