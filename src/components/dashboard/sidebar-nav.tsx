@@ -27,6 +27,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useUserRole } from '@/hooks/use-user-role';
+import { useEffect, useState } from 'react';
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
@@ -51,6 +52,22 @@ const settingsNavItems = [
 export function SidebarNav({ isMobile = false }: { isMobile?: boolean }) {
   const pathname = usePathname();
   const { role, isLoading } = useUserRole();
+  const [currentHash, setCurrentHash] = useState('');
+
+  useEffect(() => {
+    // This effect runs only on the client, after hydration
+    const handleHashChange = () => {
+      setCurrentHash(window.location.hash);
+    };
+
+    // Set initial hash
+    handleHashChange();
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, []);
 
   const renderNavLinks = (items: typeof navItems) => {
     return items.map(({ href, label, icon: Icon }) => {
@@ -108,7 +125,7 @@ export function SidebarNav({ isMobile = false }: { isMobile?: boolean }) {
               <AccordionContent className="pt-2">
                 <nav className="grid items-start px-4 text-sm font-medium">
                 {settingsNavItems.map(({ href, label, icon: Icon }) => {
-                    const isActive = typeof window !== 'undefined' && (pathname + window.location.hash === href);
+                    const isActive = pathname + currentHash === href;
                     return (
                         <Link
                         key={label}

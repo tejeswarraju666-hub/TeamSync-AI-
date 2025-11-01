@@ -16,7 +16,7 @@ import { collection, serverTimestamp } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 
 function FeedbackCard() {
@@ -213,8 +213,9 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('profile');
 
   useEffect(() => {
+    // This code runs only on the client, after hydration
     const hash = window.location.hash.replace('#', '');
-    if (hash) {
+    if (hash && ['profile', 'notifications', 'feedback'].includes(hash)) {
       setActiveTab(hash);
     }
   }, []);
