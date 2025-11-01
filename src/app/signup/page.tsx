@@ -76,6 +76,8 @@ export default function SignupPage() {
              } else {
                 setError(err.message || 'An unexpected error occurred while creating your profile.');
              }
+             // Since this is an error, stop loading.
+             setIsLoading(false);
           });
 
       }
@@ -87,12 +89,8 @@ export default function SignupPage() {
       } else {
         setError(err.message);
       }
-    } finally {
-      // Set isLoading to false only on auth errors, since setDoc is now non-blocking
-      if (error) {
-        setIsLoading(false);
-      }
-    }
+       setIsLoading(false);
+    } 
   };
 
   return (

@@ -37,13 +37,13 @@ export function TeamMemberCard({ member }: TeamMemberCardProps) {
                         <Mail className="h-4 w-4" />
                         <span>{member.email}</span>
                     </div>
-                     <div className="flex items-center gap-2">
+                     <div className="flex items-center gap-2 capitalize">
                         {member.role === 'admin' ? (
                             <ShieldCheck className="h-4 w-4 text-primary" />
                         ) : (
                             <Briefcase className="h-4 w-4" />
                         )}
-                        <span>{member.role === 'admin' ? 'Admin' : 'Developer'}</span>
+                        <span>{member.role}</span>
                     </div>
                 </div>
                 {member.teamInviteCode && (
