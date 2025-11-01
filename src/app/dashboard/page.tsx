@@ -170,17 +170,6 @@ export default function DashboardPage() {
         <div className="space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><BotMessageSquare className="h-6 w-6"/> AI Sentiment Analysis</CardTitle>
-                    <CardDescription>Get AI-powered insights into your team's communication.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Button asChild className='w-full'>
-                        <Link href="/dashboard/sentiment">Run Sentiment Analysis</Link>
-                    </Button>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader>
                     <CardTitle>Recent Activity</CardTitle>
                     <CardDescription>What's been happening across your projects.</CardDescription>
                 </CardHeader>
