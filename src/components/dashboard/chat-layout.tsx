@@ -58,7 +58,7 @@ export function ChatLayout({ messages, team, currentUser, isLoading }: ChatLayou
         <ScrollArea className="flex-1">
           <div className="p-4 space-y-4">
             {team.map((member) => (
-              <div key={member.name} className="flex items-center gap-3">
+              <div key={member.id} className="flex items-center gap-3">
                 <Avatar className="h-10 w-10 border-2 border-black">
                   
                   <AvatarFallback>{member.initials}</AvatarFallback>
