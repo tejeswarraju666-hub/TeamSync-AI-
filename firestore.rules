@@ -36,23 +36,25 @@ service cloud.firestore {
     /**
      * @description Controls access to user profile data.
      * @path /users/{userId}
-     * @allow (create, update, delete) - Authenticated user modifies their own profile.
+     * @allow (create) - Any authenticated user can create their own profile.
+     * @allow (update, delete) - Authenticated user modifies their own profile.
      * @allow (get, list) - Any authenticated user can read user profiles for team display.
      * @deny (create, update, delete) - Any user attempts to access a profile that doesn't belong to them.
      * @principle Enforces user-ownership for writes, but allows reads for team functionality.
      */
     match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
+      function isOwner(uid) {
+        return request.auth != null && request.auth.uid == uid;
       }
-      allow create: if request.auth.uid == userId;
+      allow create: if isOwner(userId);
       allow update, delete: if isOwner(userId);
       allow get, list: if isSignedIn();
     }
     
     match /projects/{projectId} {
       allow get, list: if isSignedIn();
-      allow create, update, delete: if isAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
     }
 
     /**
@@ -98,12 +100,9 @@ service cloud.firestore {
      * @principle Enforces open read access with assigned-user-only write access for tasks.
      */
     match /tasks/{taskId} {
-      function isAssignee() {
-        return isSignedIn() && request.auth.uid == resource.data.assigneeId;
-      }
       allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.assigneeId == request.auth.uid;
-      allow update, delete: if isAssignee() && resource != null;
+      allow update, delete: if isSignedIn() && resource.data.assigneeId == request.auth.uid;
     }
 
     /**
@@ -116,12 +115,9 @@ service cloud.firestore {
      * @principle Enforces strict user-ownership for contribution data.
      */
     match /contributions/{contributionId} {
-      function isOwner() {
-        return isSignedIn() && request.auth.uid == resource.data.userId;
-      }
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow get, list: if isSignedIn();
-      allow update, delete: if isOwner() && resource != null;
+      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
     match /pullRequests/{pullRequestId} {
@@ -138,11 +134,7 @@ service cloud.firestore {
      * @principle Allows write-only for users, read-only for admins.
      */
     match /feedback/{feedbackId} {
-        function isOwner(userId) {
-            return isSignedIn() && request.auth.uid == userId;
-        }
-
-        allow create: if isSignedIn() && isOwner(request.resource.data.userId);
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
         allow get, list: if isAdmin();
         allow update, delete: if false;
     }

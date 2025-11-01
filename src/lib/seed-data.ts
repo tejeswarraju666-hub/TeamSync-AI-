@@ -1,5 +1,7 @@
 import { collection, writeBatch, getDocs, Firestore, doc } from 'firebase/firestore';
 import type { Project } from './types';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 // Hardcoded user data for seeding
 export const seedUsers = [
@@ -49,17 +51,25 @@ export async function seedDatabase(db: Firestore) {
     if (querySnapshot.empty) {
         const batch = writeBatch(db);
         seedProjects.forEach(project => {
-            // Create a new document reference with an auto-generated ID
             const newProjectRef = doc(projectsCollectionRef);
             batch.set(newProjectRef, project);
         });
         
-        try {
-            await batch.commit();
+        batch.commit().then(() => {
             console.log('Successfully seeded the projects collection.');
-        } catch (error) {
-            console.error('Error seeding database:', error);
-        }
+        }).catch(error => {
+            if (error.code === 'permission-denied') {
+                const permissionError = new FirestorePermissionError({
+                    path: projectsCollectionRef.path,
+                    operation: 'create', // This is a batch create operation
+                    requestResourceData: { note: "Batch write for seeding projects." },
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            } else {
+                console.error('Error seeding database:', error);
+            }
+        });
+
     } else {
         console.log('Projects collection already contains data, skipping seed.');
     }
