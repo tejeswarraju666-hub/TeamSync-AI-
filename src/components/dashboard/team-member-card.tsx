@@ -28,7 +28,7 @@ export function TeamMemberCard({ member }: TeamMemberCardProps) {
         <Card>
             <CardContent className="flex flex-col items-center text-center p-6">
                 <Avatar className="h-24 w-24 mb-4">
-                    <AvatarImage src={member.avatarUrl} alt={member.name} data-ai-hint="person face" />
+                    
                     <AvatarFallback>{getInitials(member.name)}</AvatarFallback>
                 </Avatar>
                 <h3 className="text-xl font-semibold font-headline">{member.name}</h3>

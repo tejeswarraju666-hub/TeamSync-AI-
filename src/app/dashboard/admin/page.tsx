@@ -76,7 +76,7 @@ export default function AdminPage() {
                                     <TableCell>
                                         <div className="flex items-center gap-3">
                                             <Avatar className="h-10 w-10">
-                                                <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="person face" />
+                                                
                                                 <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
                                             </Avatar>
                                             <span className="font-medium">{user.name}</span>

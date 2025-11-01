@@ -143,7 +143,7 @@ export default function DashboardPage() {
                                                     <Tooltip key={index}>
                                                         <TooltipTrigger>
                                                             <Avatar className="h-8 w-8 border-2 border-card">
-                                                                <AvatarImage src={member.avatarUrl} alt={member.name} data-ai-hint="person face" />
+                                                                
                                                                 <AvatarFallback>{member.initials}</AvatarFallback>
                                                             </Avatar>
                                                         </TooltipTrigger>
@@ -183,7 +183,7 @@ export default function DashboardPage() {
                     {pullRequests?.map(pr => (
                         <div key={pr.id} className="flex items-start gap-3">
                             <Avatar className="h-9 w-9">
-                                <AvatarImage src={pr.authorAvatarUrl} alt={pr.authorName} data-ai-hint="person face" />
+                                
                                 <AvatarFallback>{getInitials(pr.authorName)}</AvatarFallback>
                             </Avatar>
                             <div className='text-sm'>

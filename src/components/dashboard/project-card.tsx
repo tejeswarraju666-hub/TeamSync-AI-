@@ -54,7 +54,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
                              <Tooltip key={index}>
                                 <TooltipTrigger>
                                     <Avatar className="h-8 w-8 border-2 border-card">
-                                        <AvatarImage src={member.avatarUrl} alt={member.name} data-ai-hint="person face" />
+                                        
                                         <AvatarFallback>{member.initials}</AvatarFallback>
                                     </Avatar>
                                 </TooltipTrigger>
