@@ -45,7 +45,8 @@ service cloud.firestore {
       function isOwner(userId) {
         return request.auth != null && request.auth.uid == userId;
       }
-      allow create, update, delete: if isOwner(userId);
+      allow create: if request.auth.uid == userId;
+      allow update, delete: if isOwner(userId);
       allow get, list: if isSignedIn();
     }
     
