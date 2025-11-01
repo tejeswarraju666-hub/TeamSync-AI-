@@ -25,6 +25,12 @@ export default function LoginPage() {
   const [showSuccess, setShowSuccess] = useState(false);
 
   useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
+
+  useEffect(() => {
     if (searchParams.get('signup') === 'success') {
       setShowSuccess(true);
       // Optional: remove the query param from URL without reloading
@@ -32,11 +38,6 @@ export default function LoginPage() {
     }
   }, [searchParams, router]);
 
-  useEffect(() => {
-    if (user) {
-      router.push('/dashboard');
-    }
-  }, [user, router]);
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
@@ -74,8 +75,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-sm mx-auto">
+    <div className="flex min-h-screen items-center justify-center p-4 animated-border-gradient">
+      <Card className="w-full max-w-sm mx-auto bg-card">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
             <Logo />

@@ -8,35 +8,33 @@ body {
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 231 15% 18%;
+    --foreground: 231 75% 95%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 231 15% 18%;
+    --card-foreground: 231 75% 95%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 231 15% 18%;
+    --popover-foreground: 231 75% 95%;
 
     --primary: 262 82% 60%;
-    --primary-foreground: 0 0% 98%;
+    --primary-foreground: 231 75% 95%;
 
-    --secondary: 0 0% 94%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 231 15% 24%;
+    --secondary-foreground: 231 75% 95%;
 
-    --muted: 0 0% 90%;
-    --muted-foreground: 222.2 84% 4.9%;
+    --muted: 231 15% 24%;
+    --muted-foreground: 231 15% 60%;
 
     --accent: 333 80% 65%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent-foreground: 231 75% 95%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 86% 97%;
 
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
+    --border: 231 15% 24%;
+    --input: 231 15% 24%;
     --ring: 262 82% 60%;
-
-    --radius: 0.5rem;
     
     --chart-1: 262 82% 60%;
     --chart-2: 333 80% 65%;
@@ -94,6 +92,12 @@ body {
 @layer utilities {
   .animated-gradient {
     background: linear-gradient(45deg, #fce1e4, #fcf4dd, #ddedea, #daeaf6);
+    background-size: 400% 400%;
+    animation: gradient 15s ease infinite;
+  }
+
+  .animated-border-gradient {
+    background: linear-gradient(-45deg, #ec4899, #f97316, #84cc16, #3b82f6, #8b5cf6);
     background-size: 400% 400%;
     animation: gradient 15s ease infinite;
   }

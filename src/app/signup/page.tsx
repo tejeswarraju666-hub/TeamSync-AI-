@@ -73,6 +73,7 @@ export default function SignupPage() {
                     requestResourceData: userData
                 });
                 errorEmitter.emit('permission-error', permissionError);
+                setError('You do not have permission to create a user profile.');
              } else {
                 setError(err.message || 'An unexpected error occurred while creating your profile.');
              }
@@ -94,8 +95,8 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-sm mx-auto">
+    <div className="flex min-h-screen items-center justify-center p-4 animated-border-gradient">
+      <Card className="w-full max-w-sm mx-auto bg-card">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
             <Logo />
