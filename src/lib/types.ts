@@ -30,7 +30,6 @@ export type Project = {
 export type PullRequest = {
   id: string; // Changed to string for Firestore ID
   title: string;
-  author: TeamMember; // This might be denormalized or a reference
   authorName: string; // Name of author
   authorAvatarUrl: string; // Avatar of author
   status: 'Open' | 'Merged' | 'Closed';
