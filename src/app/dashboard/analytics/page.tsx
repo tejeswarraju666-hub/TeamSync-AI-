@@ -3,7 +3,7 @@
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import { ContributionChart } from '@/components/dashboard/contribution-chart';
 import { WorkloadDistributionChart } from '@/components/dashboard/workload-distribution-chart';
-import type { Contribution, Task } from '@/lib/types';
+import type { Contribution, Task, TeamMember } from '@/lib/types';
 import { collection, query } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { useMemo } from 'react';
@@ -29,21 +29,20 @@ export default function AnalyticsPage() {
     return query(collection(firestore, 'users'));
   }, [firestore]);
 
-  const { data: users, isLoading: isLoadingUsers } = useCollection(usersQuery);
+  const { data: users, isLoading: isLoadingUsers } = useCollection<TeamMember>(usersQuery);
   
   const workloadData = useMemo(() => {
     if (!tasks || !users) return [];
     
-    const userTaskCounts = users.map(user => {
+    return users.map((user, index) => {
       const userTasks = tasks.filter(task => task.assigneeId === user.id && task.status !== 'Done');
       return {
         name: user.username,
         tasks: userTasks.length,
-        fill: `hsl(var(--chart-${(users.findIndex(u => u.id === user.id) % 5) + 1}))`
+        fill: `hsl(var(--chart-${(index % 5) + 1}))`
       }
     });
 
-    return userTaskCounts;
   }, [tasks, users]);
 
 

@@ -10,6 +10,7 @@ export type UserProfile = {
 export type TeamMember = {
   id:string;
   name: string;
+  username: string;
   avatarUrl: string;
   email: string;
   role: 'admin' | 'user';
