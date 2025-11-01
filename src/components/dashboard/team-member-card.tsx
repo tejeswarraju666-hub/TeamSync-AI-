@@ -1,9 +1,9 @@
 'use client';
 
 import type { TeamMember } from "@/lib/types";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
-import { Mail, Briefcase, Copy, Shield, ShieldCheck } from "lucide-react";
+import { Mail, Briefcase, Copy, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "../ui/button";
 import { getInitials } from "@/lib/utils";
@@ -28,7 +28,6 @@ export function TeamMemberCard({ member }: TeamMemberCardProps) {
         <Card>
             <CardContent className="flex flex-col items-center text-center p-6">
                 <Avatar className="h-24 w-24 mb-4">
-                    
                     <AvatarFallback>{getInitials(member.name)}</AvatarFallback>
                 </Avatar>
                 <h3 className="text-xl font-semibold font-headline">{member.name}</h3>
