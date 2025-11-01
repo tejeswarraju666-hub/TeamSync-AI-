@@ -97,7 +97,9 @@ export default function LoginPage() {
         });
       }
     } catch (error: any) {
-      if (error.code === 'auth/account-exists-with-different-credential') {
+      if (error.code === 'auth/operation-not-allowed') {
+        setError("This sign-in method is not enabled. Please enable it in your Firebase console.");
+      } else if (error.code === 'auth/account-exists-with-different-credential') {
         setError("An account already exists with the same email address but different sign-in credentials.");
       } else {
         setError("An error occurred during social login. Please try again.");
@@ -193,5 +195,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    
