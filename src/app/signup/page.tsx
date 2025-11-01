@@ -13,6 +13,8 @@ import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
 import { generateInviteCode } from "@/lib/utils";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 
 export default function SignupPage() {
@@ -46,7 +48,7 @@ export default function SignupPage() {
         
         // Create user document in Firestore
         const userRef = doc(firestore, "users", newUser.uid);
-        await setDoc(userRef, {
+        const userData = {
             id: newUser.uid,
             username: displayName,
             name: displayName,
@@ -55,10 +57,27 @@ export default function SignupPage() {
             avatarUrl: newUser.photoURL || `https://i.pravatar.cc/150?u=${newUser.uid}`,
             role: 'user', // default role
             teamInviteCode: generateInviteCode()
-        });
+        };
 
-        // Redirect to login page with a success message
-        router.push('/login?signup=success');
+        // Use setDoc and catch permission errors to provide contextual feedback
+        setDoc(userRef, userData)
+          .then(() => {
+            // Redirect to login page with a success message
+            router.push('/login?signup=success');
+          })
+          .catch((err) => {
+             if (err.code === 'permission-denied') {
+                const permissionError = new FirestorePermissionError({
+                    path: userRef.path,
+                    operation: 'create',
+                    requestResourceData: userData
+                });
+                errorEmitter.emit('permission-error', permissionError);
+             } else {
+                setError(err.message || 'An unexpected error occurred while creating your profile.');
+             }
+          });
+
       }
     } catch (err: any) {
       if (err.code === 'auth/email-already-in-use') {
@@ -69,17 +88,12 @@ export default function SignupPage() {
         setError(err.message);
       }
     } finally {
-      setIsLoading(false);
+      // Set isLoading to false only on auth errors, since setDoc is now non-blocking
+      if (error) {
+        setIsLoading(false);
+      }
     }
   };
-
-  if (isLoading) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
