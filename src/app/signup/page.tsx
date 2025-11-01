@@ -1,14 +1,14 @@
 'use client';
 
 import Link from "next/link";
-import { useState, FormEvent, useEffect } from 'react';
+import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
-import { useAuth, useUser, useFirebase } from '@/firebase';
+import { useAuth, useFirebase } from '@/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
@@ -25,13 +25,6 @@ export default function SignupPage() {
   const router = useRouter();
   const auth = useAuth();
   const { firestore } = useFirebase();
-  const { user, isUserLoading } = useUser();
-
-  useEffect(() => {
-    if (user) {
-      router.push('/dashboard');
-    }
-  }, [user, router]);
 
   const handleSignUp = async (e: FormEvent) => {
     e.preventDefault();
@@ -56,13 +49,16 @@ export default function SignupPage() {
         await setDoc(userRef, {
             id: newUser.uid,
             username: displayName,
+            name: displayName,
             email: newUser.email,
             registrationDate: serverTimestamp(),
             avatarUrl: newUser.photoURL || `https://i.pravatar.cc/150?u=${newUser.uid}`,
-            role: 'Developer', // default role
+            role: 'user', // default role
             teamInviteCode: generateInviteCode()
         });
 
+        // Redirect to login page with a success message
+        router.push('/login?signup=success');
       }
     } catch (err: any) {
       if (err.code === 'auth/email-already-in-use') {
@@ -77,7 +73,7 @@ export default function SignupPage() {
     }
   };
 
-  if (isUserLoading || user) {
+  if (isLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

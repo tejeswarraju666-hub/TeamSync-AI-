@@ -1,19 +1,17 @@
-
 'use client';
 
 import Link from "next/link";
 import { useState, FormEvent, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
-import { useAuth, useUser, useFirebase } from '@/firebase';
-import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, GithubAuthProvider, TwitterAuthProvider, AuthProvider } from 'firebase/auth';
-import { Loader2, Github } from "lucide-react";
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
-import { generateInviteCode } from "@/lib/utils";
+import { useAuth, useUser } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { Loader2, CheckCircle } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -21,9 +19,18 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
-  const { firestore } = useFirebase();
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get('signup') === 'success') {
+      setShowSuccess(true);
+      // Optional: remove the query param from URL without reloading
+      router.replace('/login', {scroll: false});
+    }
+  }, [searchParams, router]);
 
   useEffect(() => {
     if (user) {
@@ -35,6 +42,7 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
+    setShowSuccess(false);
     if (!auth) {
         setError("Authentication service is not available.");
         setIsLoading(false);
@@ -45,7 +53,10 @@ export default function LoginPage() {
     } catch (err: any) {
         if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
             setError('Invalid email or password.');
-        } else {
+        } else if (err.code === 'auth/operation-not-allowed') {
+            setError('This sign-in method is not enabled. Please enable it in your Firebase console.');
+        }
+        else {
             setError('An error occurred during login. Please try again.');
         }
         console.error(err);
@@ -73,6 +84,15 @@ export default function LoginPage() {
           <CardDescription>Enter your credentials to access your account</CardDescription>
         </CardHeader>
         <CardContent>
+          {showSuccess && (
+            <Alert className="mb-4 bg-green-50 border-green-200 text-green-800">
+                <CheckCircle className="h-4 w-4 !text-green-600" />
+                <AlertTitle className="font-semibold">Account Created!</AlertTitle>
+                <AlertDescription>
+                    Your account has been successfully created. Please log in.
+                </AlertDescription>
+            </Alert>
+          )}
           <form onSubmit={handleLogin} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
