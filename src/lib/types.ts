@@ -12,7 +12,7 @@ export type TeamMember = {
   name: string;
   avatarUrl: string;
   email: string;
-  role: string;
+  role: 'admin' | 'user';
   initials: string;
   teamInviteCode?: string;
 };

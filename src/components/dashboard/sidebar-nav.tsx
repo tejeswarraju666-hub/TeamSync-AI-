@@ -13,6 +13,7 @@ import {
   ThumbsUp,
   Users,
   PieChart,
+  Shield,
 } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { cn } from '@/lib/utils';
@@ -24,6 +25,7 @@ import {
 } from '@/components/ui/tooltip';
 import { Separator } from '@/components/ui/separator';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { useUserRole } from '@/hooks/use-user-role';
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
@@ -34,6 +36,10 @@ const navItems = [
   { href: '/dashboard/chat', label: 'Team Chat', icon: MessagesSquare },
 ];
 
+const adminNavItems = [
+    { href: '/dashboard/admin', label: 'Admin', icon: Shield },
+];
+
 const settingsNavItems = [
     { href: '/dashboard/settings#profile', label: 'Profile', icon: User },
     { href: '/dashboard/settings#notifications', label: 'Notifications', icon: Bell },
@@ -42,6 +48,26 @@ const settingsNavItems = [
 
 export function SidebarNav({ isMobile = false }: { isMobile?: boolean }) {
   const pathname = usePathname();
+  const { role, isLoading } = useUserRole();
+
+  const renderNavLinks = (items: typeof navItems) => {
+    return items.map(({ href, label, icon: Icon }) => {
+        const isActive = pathname === href;
+        return (
+            <Link
+                key={label}
+                href={href}
+                className={cn(
+                    'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
+                    isActive && 'bg-muted text-primary'
+                )}
+            >
+                <Icon className="h-4 w-4" />
+                {label}
+            </Link>
+        );
+    });
+  }
 
   const navContent = (
     <TooltipProvider>
@@ -53,23 +79,17 @@ export function SidebarNav({ isMobile = false }: { isMobile?: boolean }) {
         </div>
         <div className="flex-1 overflow-auto py-2">
           <nav className="grid items-start px-4 text-sm font-medium">
-            {navItems.map(({ href, label, icon: Icon }) => {
-              const isActive = pathname === href;
-              return (
-                <Link
-                  key={label}
-                  href={href}
-                  className={cn(
-                    'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
-                    isActive && 'bg-muted text-primary'
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </Link>
-              );
-            })}
+            {renderNavLinks(navItems)}
           </nav>
+          
+          {!isLoading && role === 'admin' && (
+              <>
+                <Separator className="my-2" />
+                <nav className="grid items-start px-4 text-sm font-medium">
+                    {renderNavLinks(adminNavItems)}
+                </nav>
+              </>
+          )}
         </div>
         <div className="mt-auto p-4">
           <Accordion type="single" collapsible defaultValue={pathname.startsWith('/dashboard/settings') ? 'settings' : ''}>

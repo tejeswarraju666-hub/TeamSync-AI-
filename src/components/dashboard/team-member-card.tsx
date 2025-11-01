@@ -3,19 +3,14 @@
 import type { TeamMember } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
-import { Mail, Briefcase, Copy } from "lucide-react";
+import { Mail, Briefcase, Copy, Shield, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "../ui/button";
+import { getInitials } from "@/lib/utils";
 
 interface TeamMemberCardProps {
     member: TeamMember;
 }
-
-const getInitials = (name: string) => {
-    if (!name) return '';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-}
-
 
 export function TeamMemberCard({ member }: TeamMemberCardProps) {
     const { toast } = useToast();
@@ -42,9 +37,13 @@ export function TeamMemberCard({ member }: TeamMemberCardProps) {
                         <Mail className="h-4 w-4" />
                         <span>{member.email}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Briefcase className="h-4 w-4" />
-                        <span>{member.role || 'Developer'}</span>
+                     <div className="flex items-center gap-2">
+                        {member.role === 'admin' ? (
+                            <ShieldCheck className="h-4 w-4 text-primary" />
+                        ) : (
+                            <Briefcase className="h-4 w-4" />
+                        )}
+                        <span>{member.role === 'admin' ? 'Admin' : 'Developer'}</span>
                     </div>
                 </div>
                 {member.teamInviteCode && (
