@@ -1,10 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Loader2, Mail, PlusCircle } from 'lucide-react';
 import { TeamMemberCard } from '@/components/dashboard/team-member-card';
 import type { TeamMember } from '@/lib/types';
-import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirebase, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query } from 'firebase/firestore';
 import {
   Dialog,
@@ -20,17 +21,25 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 
 export default function TeamPage() {
+    const router = useRouter();
     const { firestore } = useFirebase();
+    const { user, isUserLoading: isAuthLoading } = useUser();
     const [open, setOpen] = useState(false);
     const [inviteEmail, setInviteEmail] = useState('');
     const { toast } = useToast();
 
     const usersQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        if (!firestore || !user) return null;
         return query(collection(firestore, 'users'));
-    }, [firestore]);
+    }, [firestore, user]);
 
     const { data: users, isLoading } = useCollection<TeamMember>(usersQuery);
+
+    useEffect(() => {
+        if (!isAuthLoading && !user) {
+            router.replace('/login');
+        }
+    }, [user, isAuthLoading, router]);
     
     const handleSendInvite = (e: React.FormEvent) => {
         e.preventDefault();
@@ -47,7 +56,7 @@ export default function TeamPage() {
     }
 
 
-    if (isLoading) {
+    if (isLoading || isAuthLoading || !user) {
         return (
             <div className="flex h-full w-full items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />

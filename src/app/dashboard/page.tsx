@@ -1,6 +1,6 @@
 'use client';
 
-import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirebase, useMemoFirebase, useUser } from '@/firebase';
 import { StatCard } from '@/components/dashboard/stat-card';
 import type { Project, PullRequest, TeamMember } from '@/lib/types';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import Link from 'next/link';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useRouter } from 'next/navigation';
 
 const getStatusVariant = (status: Project['status']) => {
     switch (status) {
@@ -35,38 +36,46 @@ const getInitials = (name: string) => {
 
 
 export default function DashboardPage() {
+  const router = useRouter();
   const { firestore } = useFirebase();
+  const { user, isUserLoading: isAuthLoading } = useUser();
 
-  // Seed database on initial load
+  // Seed database on initial load only if authenticated
   useEffect(() => {
-    if (firestore) {
+    if (firestore && user) {
       seedDatabase(firestore);
     }
-  }, [firestore]);
+  }, [firestore, user]);
+
+  useEffect(() => {
+    if (!isAuthLoading && !user) {
+        router.replace('/login');
+    }
+  }, [user, isAuthLoading, router]);
 
 
   const projectsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'projects'), orderBy('title', 'desc'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const prsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'pullRequests'), orderBy('createdAt', 'desc'), limit(3));
-  }, [firestore]);
+  }, [firestore, user]);
   
   const usersQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'users'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: projects, isLoading: isLoadingProjects } = useCollection<Project>(projectsQuery);
   const { data: pullRequests, isLoading: isLoadingPrs } = useCollection<PullRequest>(prsQuery);
   const { data: users, isLoading: isLoadingUsers } = useCollection<TeamMember>(usersQuery);
   
-  const isLoading = isLoadingProjects || isLoadingPrs || isLoadingUsers;
+  const isLoading = isLoadingProjects || isLoadingPrs || isLoadingUsers || isAuthLoading;
 
-  if (isLoading) {
+  if (isLoading || !user) {
     return (
       <div className="flex h-full w-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

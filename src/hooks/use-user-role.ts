@@ -31,6 +31,7 @@ export function useUserRole(): UseUserRoleResult {
       return;
     }
 
+    // Only proceed if user exists.
     const checkUserRole = async () => {
       setIsLoading(true);
       try {

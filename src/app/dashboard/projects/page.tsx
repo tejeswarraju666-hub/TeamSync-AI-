@@ -1,8 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Loader2 } from 'lucide-react';
-import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirebase, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query, getDocs } from 'firebase/firestore';
 import type { Project, TeamMember } from '@/lib/types';
 import { ProjectCard } from '@/components/dashboard/project-card';
@@ -21,20 +22,28 @@ import { Textarea } from '@/components/ui/textarea';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export default function ProjectsPage() {
+    const router = useRouter();
     const { firestore } = useFirebase();
+    const { user, isUserLoading: isAuthLoading } = useUser();
     const [open, setOpen] = useState(false);
     const [newProject, setNewProject] = useState({ title: '', description: '' });
 
     const projectsQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        if (!firestore || !user) return null;
         return query(collection(firestore, 'projects'));
-    }, [firestore]);
+    }, [firestore, user]);
 
     const { data: projects, isLoading } = useCollection<Project>(projectsQuery);
+
+    useEffect(() => {
+        if (!isAuthLoading && !user) {
+            router.replace('/login');
+        }
+    }, [user, isAuthLoading, router]);
     
     const handleCreateProject = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!firestore || !newProject.title) return;
+        if (!firestore || !newProject.title || !user) return;
 
         const usersCollectionRef = collection(firestore, 'users');
         const usersSnapshot = await getDocs(usersCollectionRef);
@@ -63,7 +72,7 @@ export default function ProjectsPage() {
     }
 
 
-    if (isLoading) {
+    if (isLoading || isAuthLoading || !user) {
         return (
             <div className="flex h-full w-full items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />

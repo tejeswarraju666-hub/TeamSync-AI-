@@ -1,36 +1,45 @@
 'use client';
 
-import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirebase, useMemoFirebase, useUser } from '@/firebase';
 import { ContributionChart } from '@/components/dashboard/contribution-chart';
 import { WorkloadDistributionChart } from '@/components/dashboard/workload-distribution-chart';
 import type { Contribution, Task, TeamMember } from '@/lib/types';
 import { collection, query } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function AnalyticsPage() {
+  const router = useRouter();
   const { firestore } = useFirebase();
+  const { user, isUserLoading: isAuthLoading } = useUser();
 
   const contributionsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'contributions'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const tasksQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'tasks'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: contributions, isLoading: isLoadingContributions } = useCollection<Contribution>(contributionsQuery);
   const { data: tasks, isLoading: isLoadingTasks } = useCollection<Task>(tasksQuery);
   
   const usersQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'users'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: users, isLoading: isLoadingUsers } = useCollection<TeamMember>(usersQuery);
   
+  useEffect(() => {
+    if (!isAuthLoading && !user) {
+        router.replace('/login');
+    }
+  }, [user, isAuthLoading, router]);
+
   const workloadData = useMemo(() => {
     if (!tasks || !users) return [];
     
@@ -46,9 +55,9 @@ export default function AnalyticsPage() {
   }, [tasks, users]);
 
 
-  const isLoading = isLoadingContributions || isLoadingTasks || isLoadingUsers;
+  const isLoading = isLoadingContributions || isLoadingTasks || isLoadingUsers || isAuthLoading;
 
-  if (isLoading) {
+  if (isLoading || !user) {
     return (
       <div className="flex h-full w-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

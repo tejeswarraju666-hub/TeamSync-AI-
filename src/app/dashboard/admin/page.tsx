@@ -20,22 +20,25 @@ export default function AdminPage() {
     const { role: currentUserRole, isLoading: isRoleLoading } = useUserRole();
 
     const usersQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        if (!firestore || !currentUser) return null;
         return query(collection(firestore, 'users'));
-    }, [firestore]);
+    }, [firestore, currentUser]);
 
     const { data: users, isLoading: isUsersLoading } = useCollection<TeamMember>(usersQuery);
 
     useEffect(() => {
+        if (!isUserLoading && !currentUser) {
+            router.replace('/login');
+        }
         // Redirect if the role is loaded and the user is not an admin.
-        if (!isRoleLoading && currentUserRole !== 'admin') {
+        if (!isUserLoading && !isRoleLoading && currentUser && currentUserRole !== 'admin') {
             router.replace('/dashboard');
         }
-    }, [currentUserRole, isRoleLoading, router]);
+    }, [currentUser, isUserLoading, currentUserRole, isRoleLoading, router]);
 
     const isLoading = isUserLoading || isRoleLoading || isUsersLoading;
 
-    if (isLoading) {
+    if (isLoading || !currentUser) {
         return (
             <div className="flex h-full w-full items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
