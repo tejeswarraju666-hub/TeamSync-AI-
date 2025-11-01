@@ -1,4 +1,4 @@
-import { collection, writeBatch, getDocs, Firestore } from 'firebase/firestore';
+import { collection, writeBatch, getDocs, Firestore, doc } from 'firebase/firestore';
 import type { Project } from './types';
 
 // Hardcoded user data for seeding
@@ -42,16 +42,16 @@ export const seedProjects: Omit<Project, 'id'>[] = [
 ];
 
 export async function seedDatabase(db: Firestore) {
-    const projectsCollection = collection(db, 'projects');
-    const querySnapshot = await getDocs(projectsCollection);
+    const projectsCollectionRef = collection(db, 'projects');
+    const querySnapshot = await getDocs(projectsCollectionRef);
     
     // Only seed if the collection is empty
     if (querySnapshot.empty) {
         const batch = writeBatch(db);
         seedProjects.forEach(project => {
-            const docRef = collection(db, 'projects');
-            // Firestore will auto-generate an ID
-            batch.set(docRef.doc(), project);
+            // Create a new document reference with an auto-generated ID
+            const newProjectRef = doc(projectsCollectionRef);
+            batch.set(newProjectRef, project);
         });
         
         try {
