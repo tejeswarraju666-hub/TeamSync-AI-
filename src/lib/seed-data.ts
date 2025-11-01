@@ -2,7 +2,7 @@ import { collection, writeBatch, getDocs, Firestore } from 'firebase/firestore';
 import type { Project } from './types';
 
 // Hardcoded user data for seeding
-const seedUsers = [
+export const seedUsers = [
     { name: 'Alice', avatarUrl: 'https://i.pravatar.cc/150?u=alice', initials: 'A' },
     { name: 'Bob', avatarUrl: 'https://i.pravatar.cc/150?u=bob', initials: 'B' },
     { name: 'Charlie', avatarUrl: 'https://i.pravatar.cc/150?u=charlie', initials: 'C' },

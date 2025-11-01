@@ -1,13 +1,30 @@
 'use client';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Loader2 } from 'lucide-react';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import { collection, query } from 'firebase/firestore';
 import type { Project } from '@/lib/types';
 import { ProjectCard } from '@/components/dashboard/project-card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { seedUsers } from '@/lib/seed-data';
 
 export default function ProjectsPage() {
     const { firestore } = useFirebase();
+    const [open, setOpen] = useState(false);
+    const [newProject, setNewProject] = useState({ title: '', description: '' });
 
     const projectsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -15,6 +32,22 @@ export default function ProjectsPage() {
     }, [firestore]);
 
     const { data: projects, isLoading } = useCollection<Project>(projectsQuery);
+    
+    const handleCreateProject = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!firestore || !newProject.title) return;
+
+        addDocumentNonBlocking(collection(firestore, 'projects'), {
+            ...newProject,
+            status: 'On Track',
+            progress: 0,
+            members: [seedUsers[0], seedUsers[1]], // Default members for new project
+        });
+
+        setNewProject({ title: '', description: '' });
+        setOpen(false);
+    }
+
 
     if (isLoading) {
         return (
@@ -31,10 +64,52 @@ export default function ProjectsPage() {
                     <h1 className="text-3xl font-bold font-headline tracking-tight">Projects</h1>
                     <p className="text-muted-foreground">Manage and track all your team's projects.</p>
                 </div>
-                <Button>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    New Project
-                </Button>
+                 <Dialog open={open} onOpenChange={setOpen}>
+                    <DialogTrigger asChild>
+                        <Button>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            New Project
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                            <DialogTitle>Create New Project</DialogTitle>
+                            <DialogDescription>
+                                Fill in the details for your new project. Click save when you're done.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <form onSubmit={handleCreateProject}>
+                            <div className="grid gap-4 py-4">
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="title" className="text-right">
+                                        Title
+                                    </Label>
+                                    <Input
+                                        id="title"
+                                        value={newProject.title}
+                                        onChange={(e) => setNewProject({ ...newProject, title: e.target.value })}
+                                        className="col-span-3"
+                                        required
+                                    />
+                                </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="description" className="text-right">
+                                        Description
+                                    </Label>
+                                    <Textarea
+                                        id="description"
+                                        value={newProject.description}
+                                        onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
+                                        className="col-span-3"
+                                    />
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <Button type="submit">Save project</Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                </Dialog>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
