@@ -2,7 +2,7 @@
 
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import { StatCard } from '@/components/dashboard/stat-card';
-import type { Project, PullRequest } from '@/lib/types';
+import type { Project, PullRequest, TeamMember } from '@/lib/types';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
 import { useEffect, useMemo } from 'react';
 import { Activity, FolderKanban, BotMessageSquare, Users, Smile, LineChart, Loader2, GitPullRequest } from 'lucide-react';
@@ -55,10 +55,16 @@ export default function DashboardPage() {
     return query(collection(firestore, 'pullRequests'), orderBy('createdAt', 'desc'), limit(3));
   }, [firestore]);
   
+  const usersQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'users'));
+  }, [firestore]);
+
   const { data: projects, isLoading: isLoadingProjects } = useCollection<Project>(projectsQuery);
   const { data: pullRequests, isLoading: isLoadingPrs } = useCollection<PullRequest>(prsQuery);
+  const { data: users, isLoading: isLoadingUsers } = useCollection<TeamMember>(usersQuery);
   
-  const isLoading = isLoadingProjects || isLoadingPrs;
+  const isLoading = isLoadingProjects || isLoadingPrs || isLoadingUsers;
 
   if (isLoading) {
     return (
@@ -89,7 +95,7 @@ export default function DashboardPage() {
           />
           <StatCard 
             title="Team Members" 
-            value="6"
+            value={users?.length || 0}
             icon={Users}
             description="active on projects"
           />

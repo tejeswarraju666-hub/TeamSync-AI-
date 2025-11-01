@@ -23,25 +23,13 @@ export default function ChatPage() {
     return query(collection(firestore, 'chatRooms', 'general', 'messages'), orderBy('timestamp', 'asc'));
   }, [firestore]);
 
+  const usersQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'users'));
+  }, [firestore]);
+
   const { data: messages, isLoading: isLoadingMessages } = useCollection<Omit<ChatMessageType, 'id' | 'author'>>(messagesQuery);
-  
-  const team: TeamMember[] = useMemo(() => {
-    if (!messages) return [];
-    const members: { [key: string]: TeamMember } = {};
-    messages.forEach(msg => {
-      if (!members[msg.authorName]) {
-        members[msg.authorName] = {
-          id: msg.authorName, // In a real app this would be a user ID
-          name: msg.authorName,
-          avatarUrl: msg.authorAvatarUrl,
-          initials: msg.authorInitials,
-          email: '', // Not available in message data
-          role: 'Member' // Not available in message data
-        };
-      }
-    });
-    return Object.values(members);
-  }, [messages]);
+  const { data: team, isLoading: isLoadingTeam } = useCollection<TeamMember>(usersQuery);
 
   const currentUser: TeamMember | undefined = user ? {
     id: user.uid,
@@ -49,7 +37,8 @@ export default function ChatPage() {
     avatarUrl: user.photoURL || '',
     initials: getInitials(user.displayName || user.email || 'A'),
     email: user.email || '',
-    role: 'Member'
+    username: user.displayName || '',
+    role: 'user'
   } : undefined;
 
   const enrichedMessages = useMemo(() => {
@@ -66,5 +55,5 @@ export default function ChatPage() {
   }, [messages])
 
 
-  return <ChatLayout messages={enrichedMessages as ChatMessageType[]} team={team} currentUser={currentUser} isLoading={isLoadingMessages} />;
+  return <ChatLayout messages={enrichedMessages as ChatMessageType[]} team={team || []} currentUser={currentUser} isLoading={isLoadingMessages || isLoadingTeam} />;
 }

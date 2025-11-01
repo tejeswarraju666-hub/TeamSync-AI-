@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Loader2 } from 'lucide-react';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
-import { collection, query } from 'firebase/firestore';
-import type { Project } from '@/lib/types';
+import { collection, query, getDocs } from 'firebase/firestore';
+import type { Project, TeamMember } from '@/lib/types';
 import { ProjectCard } from '@/components/dashboard/project-card';
 import {
   Dialog,
@@ -19,7 +19,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { seedUsers } from '@/lib/seed-data';
 
 export default function ProjectsPage() {
     const { firestore } = useFirebase();
@@ -33,15 +32,30 @@ export default function ProjectsPage() {
 
     const { data: projects, isLoading } = useCollection<Project>(projectsQuery);
     
-    const handleCreateProject = (e: React.FormEvent) => {
+    const handleCreateProject = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!firestore || !newProject.title) return;
+
+        const usersCollectionRef = collection(firestore, 'users');
+        const usersSnapshot = await getDocs(usersCollectionRef);
+        const users = usersSnapshot.docs.map(doc => doc.data() as TeamMember);
+
+        let projectMembers: Pick<TeamMember, 'name' | 'avatarUrl' | 'initials'>[] = [];
+        if (users.length > 0) {
+             const shuffledUsers = users.sort(() => 0.5 - Math.random());
+            const memberCount = Math.min(users.length, 2); // Assign up to 2 members
+            projectMembers = shuffledUsers.slice(0, memberCount).map(u => ({
+                name: u.name,
+                avatarUrl: u.avatarUrl,
+                initials: u.initials
+            }));
+        }
 
         addDocumentNonBlocking(collection(firestore, 'projects'), {
             ...newProject,
             status: 'On Track',
             progress: 0,
-            members: [seedUsers[0], seedUsers[1]], // Default members for new project
+            members: projectMembers,
         });
 
         setNewProject({ title: '', description: '' });
